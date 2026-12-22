@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仪表校验计算器</title>
+<style>
+  :root { --line:#d0d7de; --bg:#f6f8fa; --ink:#1f2328; --acc:#0b6bcb; --acc-dark:#084d8f; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft YaHei","PingFang SC",sans-serif; color:var(--ink); background:#eef1f4; }
+  .wrap { max-width:920px; margin:0 auto; padding:20px 14px 64px; }
+  h1 { font-size:23px; margin:0 0 4px; }
+  .sub { color:#57606a; margin:0 0 20px; font-size:14px; }
+  .toolhead { background:var(--acc); color:#fff; font-size:18px; font-weight:700; padding:12px 16px; border-radius:10px 10px 0 0; margin:26px 0 0; }
+  .card { background:#fff; border:1px solid var(--line); border-top:none; border-radius:0 0 10px 10px; padding:18px; margin-bottom:6px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .card.first { border-top:1px solid var(--line); border-radius:10px; }
+  .card h2 { font-size:16px; margin:0 0 12px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .field label { display:block; font-size:13px; color:#57606a; margin-bottom:4px; }
+  .field input, .field select, .field textarea { width:100%; padding:10px 11px; border:1px solid var(--line); border-radius:6px; font-size:15px; font-family:inherit; }
+  .field textarea { resize:vertical; }
+  .field input:focus { outline:2px solid var(--acc); outline-offset:-1px; border-color:var(--acc); }
+  .unit { display:flex; gap:6px; align-items:center; }
+  .unit input { flex:1; }
+  .unit select { width:80px; }
+  .seg { display:flex; gap:16px; margin-bottom:12px; flex-wrap:wrap; }
+  .seg label { display:flex; gap:6px; align-items:center; font-size:15px; cursor:pointer; }
+  details { margin-top:12px; border:1px dashed var(--line); border-radius:8px; padding:10px 12px; background:var(--bg); }
+  details summary { cursor:pointer; font-size:14px; color:var(--acc-dark); font-weight:600; }
+  details .grid { margin-top:12px; }
+  .result { margin-top:14px; }
+  .big { font-size:26px; font-weight:700; color:var(--acc-dark); }
+  .big.ok { color:var(--ok); }
+  .rl { font-size:15px; margin:5px 0; }
+  .rl b { color:var(--acc-dark); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  th,td { border:1px solid var(--line); padding:7px 9px; text-align:center; }
+  th { background:var(--bg); }
+  .formula { font-size:12px; color:#57606a; background:#f0f4f8; border-radius:6px; padding:8px 10px; margin-top:12px; line-height:1.7; }
+  .note { font-size:12px; color:#57606a; line-height:1.7; margin-top:12px; }
+  .reg { border-top:1px dashed var(--line); margin-top:14px; padding-top:12px; }
+  .btn-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+  button.act { background:var(--acc); color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:14px; cursor:pointer; }
+  button.act:hover { background:var(--acc-dark); }
+  button.ghost { background:#57606a; color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:13px; cursor:pointer; }
+  .saved { color:var(--ok); font-size:14px; margin-left:6px; }
+  .warn { color:#c00; font-size:13px; margin-left:6px; }
+  .hist { margin-top:12px; }
+  .hist-item { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; background:#fff; font-size:14px; }
+  .hist-item .k { font-weight:700; color:var(--acc-dark); }
+  .hist-item .meta { color:#57606a; font-size:13px; margin-top:3px; }
+  .hist-item .remark { margin-top:4px; white-space:pre-wrap; }
+  .hist-item .t { color:#8a9199; font-size:12px; margin-top:4px; }
+  .hist-item .t input { font-size:12px; padding:3px 5px; border:1px solid var(--line); border-radius:4px; }
+  .thumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .thumbs img { width:72px; height:72px; object-fit:cover; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  .hist-tools { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px; }
+  .rec { display:flex; gap:8px; align-items:flex-start; }
+  .rec > input[type=checkbox] { margin-top:3px; width:16px; height:16px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; align-items:center; }
+  .cattab { display:inline-flex; align-items:center; gap:4px; }
+  .tabbtn { background:#fff; border:1px solid var(--line); border-radius:16px; padding:5px 14px; font-size:13px; cursor:pointer; }
+  .tabbtn.active { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .delbtn { background:#fde8e8; color:#c00; border:1px solid #f5c6cb; border-radius:50%; width:20px; height:20px; line-height:16px; padding:0; font-size:13px; cursor:pointer; }
+  .docbar { border:1px dashed var(--line); border-radius:8px; padding:10px; margin-bottom:12px; background:var(--bg); }
+  .docrow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .docrow:last-child { margin-bottom:0; }
+  .chip { background:#fff; border:1px solid var(--line); border-radius:14px; padding:4px 12px; font-size:13px; cursor:pointer; }
+  .chip.active { background:var(--acc-dark); color:#fff; border-color:var(--acc-dark); }
+  #overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:50; align-items:center; justify-content:center; }
+  #overlay img { max-width:92vw; max-height:92vh; border-radius:8px; }
+  #errbox { display:none; background:#ffeef0; color:#c00; border:1px solid #f5c6cb; border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:14px; }
+  @media print { body{background:#fff;} .wrap{max-width:none;padding:0;} .card{box-shadow:none;break-inside:avoid;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>仪表校验计算器</h1>
+  <div class="sub">填数字点“计算”。历史里：分类是一页一页的；每个分类里可新建“文档”；勾选记录移进文档；整个文档可导出。</div>
+  <div id="errbox"></div>
+
+  <datalist id="mediaList"><option value="水"><option value="轻油"><option value="重油"><option value="原油"><option value="液化气"><option value="天然气"><option value="蒸汽"><option value="空气"><option value="酸碱液"><option value="浆料"><option value="其他"></datalist>
+  <datalist id="pressureList"><option value="常压"><option value="低压"><option value="中压"><option value="高压"><option value="超高压"><option value="真空"></datalist>
+
+  <!-- ============ 浮筒液位计 ============ -->
+  <div class="toolhead">浮筒液位计</div>
+
+  <div class="card first">
+    <h2>① 液位测量</h2>
+    <div class="grid">
+      <div class="field"><label>浮筒体积 V（L）</label><input id="flV" type="number" value="0.982" step="any"></div>
+      <div class="field"><label>浮子重量</label>
+        <div class="unit"><input id="flW" type="number" value="2" step="any"><select id="flWunit"><option value="kg">kg</option><option value="N">N</option></select></div>
+      </div>
+      <div class="field"><label>介质密度 ρ（g/cm³）</label><input id="flrho" type="number" value="0.8" step="any"></div>
+    </div>
+    <details><summary>没有体积？按筒径×筒长算</summary>
+      <div class="grid">
+        <div class="field"><label>筒径 D（mm）</label><input id="flD" type="number" value="50" step="any"></div>
+        <div class="field"><label>筒长 L（mm）</label><input id="flL" type="number" value="500" step="any"></div>
+      </div>
+      <div class="btn-row"><button class="ghost" onclick="fillVolume('flD','flL','flV')">算体积并填入</button></div>
+    </details>
+    <div class="result">
+      <div class="rl">浮筒干重 W₀ = <span class="big" id="fl_W0"></span></div>
+      <div class="rl">满量程浮力 F₁₀₀ = <span class="big" id="fl_F100"></span></div>
+      <div class="rl">100% 挂重 = <span id="fl_W100"></span></div>
+      <div class="rl">挂重表</div>
+      <table><thead><tr><th>校验点</th><th>挂重 kg</th><th>挂重 N</th></tr></thead><tbody id="fl_table"></tbody></table>
+    </div>
+    <div class="btn-row"><button class="act" onclick="calcFloatLevel()">计算</button></div>
+    <div class="formula">公式：浮力 F = ρ·g·V；挂重 = 干重 m·g − 浮力。g 取 9.8。</div>
+    <div class="reg" id="reg_fl"></div>
+  </div>
+
+  <div class="card">
+    <h2>② 界面测量</h2>
+    <div class="grid">
+      <div class="field"><label>浮筒体积 V（L）</label><input id="fiV" type="number" value="0.982" step="any"></div>
+      <div class="field"><label>浮子重量</label>
+        <div class="unit"><input id="fiW" type="number" value="2" step="any"><select id="fiWunit"><option value="kg">kg</option><option value="N">N</option></select></div>
+      </div>
+      <div class="field"><label>轻相密度 ρ₁（g/cm³）</label><input id="firho1" type="number" value="0.8" step="any"></div>
+      <div class="field"><label>重相密度 ρ₂（g/cm³）</label><input id="firho2" type="number" value="1.0" step="any"></div>
+    </div>
+    <details><summary>没有体积？按筒径×筒长算</summary>
+      <div class="grid">
+        <div class="field"><label>筒径 D（mm）</label><input id="fiD" type="number" value="50" step="any"></div>
+        <div class="field"><label>筒长 L（mm）</label><input id="fiL" type="number" value="500" step="any"></div>
+      </div>
+      <div class="btn-row"><button class="ghost" onclick="fillVolume('fiD','fiL','fiV')">算体积并填入</button></div>
+    </details>
+    <div class="result">
+      <div class="rl">浮筒干重 W₀ = <span class="big" id="fi_W0"></span></div>
+      <div class="rl">界面量程浮力 = <span class="big" id="fi_span"></span></div>
+      <div class="rl">挂重表</div>
+      <table><thead><tr><th>界面位置</th><th>挂重 kg</th><th>挂重 N</th></tr></thead><tbody id="fi_table"></tbody></table>
+    </div>
+    <div class="btn-row"><button class="act" onclick="calcFloatInterface()">计算</button></div>
+    <div class="formula">公式：挂重 = 干重 m·g − [ρ₁ + (ρ₂−ρ₁)·x/100]·g·V；量程浮力 = (ρ₂−ρ₁)·g·V。g 取 9.8。</div>
+    <div class="reg" id="reg_fi"></div>
+  </div>
+
+  <div class="card">
+    <h2>③ 水校法（量程换算）</h2>
+    <div class="seg">
+      <label><input type="radio" name="wmode" value="level" checked onchange="calcWater()"> 液位</label>
+      <label><input type="radio" name="wmode" value="interface" onchange="calcWater()"> 界面</label>
+    </div>
+    <div class="grid">
+      <div class="field"><label>量程 L（mm）</label><input id="wL" type="number" value="500" step="any"></div>
+      <div class="field w-lvl"><label>介质密度 ρ（g/cm³）</label><input id="wrho" type="number" value="0.8" step="any"></div>
+      <div class="field w-itf" style="display:none;"><label>轻相密度 ρ₁（g/cm³）</label><input id="wr1" type="number" value="0.8" step="any"></div>
+      <div class="field w-itf" style="display:none;"><label>重相密度 ρ₂（g/cm³）</label><input id="wr2" type="number" value="1.0" step="any"></div>
+      <div class="field"><label>浮子重量（选填）</label>
+        <div class="unit"><input id="wW" type="number" step="any"><select id="wWunit"><option value="kg">kg</option><option value="N">N</option></select></div>
+      </div>
+      <div class="field"><label>筒径 D（mm，选填）</label><input id="wD" type="number" step="any"></div>
+    </div>
+    <div class="result">
+      <div class="rl">水位位置表（水的密度按 1 g/cm³ 计）</div>
+      <table><thead><tr><th>校验点</th><th>水位到量程的 %</th><th>水位高度 mm</th></tr></thead><tbody id="w_table"></tbody></table>
+    </div>
+    <div class="btn-row"><button class="act" onclick="calcWater()">计算</button></div>
+    <div class="formula">
+      液位：水位% = 校验点% × ρ ÷ 1（密度按 g/cm³，水为 1）。<br>
+      界面：水位% = ρ₁×(100−x) + ρ₂×x（密度按 g/cm³，水为 1）。<br>
+      水位高度 mm = 量程 × 水位% ÷ 100。例：油 0.8、量程 500mm，100% 点水位 = 80%，即 400mm。浮子重量、筒径只作登记。
+    </div>
+    <div class="reg" id="reg_w"></div>
+  </div>
+
+  <!-- ============ 孔板流量计 ============ -->
+  <div class="toolhead">孔板流量计</div>
+  <div class="card first">
+    <h2>孔板流量计</h2>
+    <div class="grid">
+      <div class="field"><label>孔板孔径 d（mm）</label><input id="od" type="number" value="50" step="any"></div>
+      <div class="field"><label>管道内径 D（mm）</label><input id="oD" type="number" value="100" step="any"></div>
+      <div class="field"><label>介质密度 ρ（g/cm³）</label><input id="orho" type="number" value="1.0" step="any"></div>
+      <div class="field"><label>差压 Δp</label>
+        <div class="unit"><input id="odp" type="number" value="10" step="any"><select id="odpunit"><option value="kPa">kPa</option><option value="Pa">Pa</option></select></div>
+      </div>
+    </div>
+    <div class="result">
+      <div class="rl">工况体积流量 qᵥ = <span class="big" id="o_qv"></span></div>
+      <div class="rl">质量流量 qₘ = <span class="big ok" id="o_qm"></span></div>
+      <div class="rl" style="color:#57606a;">孔径比 β = <span id="o_beta"></span></div>
+    </div>
+    <div class="btn-row"><button class="act" onclick="calcOrifice()">计算</button></div>
+    <details><summary>高级：流量系数 / 反算差压 / 气体</summary>
+      <div class="grid">
+        <div class="field"><label>流量系数 α</label><input id="oalpha" type="number" value="0.62" step="any"></div>
+        <div class="field"><label>可膨胀系数 ε（液体=1）</label><input id="oeps" type="number" value="1" step="any"></div>
+        <div class="field"><label>已知体积流量 qᵥ（m³/h）</label><input id="oqv" type="number" value="" step="any"></div>
+        <div class="field"><label>绝热指数 κ</label><input id="okappa" type="number" value="1.4" step="any"></div>
+        <div class="field"><label>上游绝压 P₁（kPa）</label><input id="op1" type="number" value="200" step="any"></div>
+        <div class="field"><label>差压 Δp（kPa，算 ε 用）</label><input id="odpkpa" type="number" value="10" step="any"></div>
+      </div>
+    </details>
+    <div class="reg" id="reg_o"></div>
+  </div>
+
+  <!-- ============ 历史记录 ============ -->
+  <div class="toolhead">历史记录</div>
+  <div class="card first">
+    <div class="hist-tools">
+      <div class="field" style="flex:1;min-width:180px;"><label>搜索（位号/编号/介质/备注）</label><input id="search" type="text" oninput="renderHistory()"></div>
+      <label style="font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="showtime" onchange="renderHistory()"> 显示/修改时间</label>
+      <button class="ghost" onclick="clearHistory()">清空</button>
+      <div class="field" style="min-width:200px;"><label>导入文档文件（.json）</label><input id="importFile" type="file" accept=".json,application/json" onchange="importData(this)"></div>
+    </div>
+
+    <div class="tabs" id="catTabs"></div>
+
+    <div class="docbar" id="docsBar"></div>
+
+    <div class="btn-row" style="margin-bottom:10px;">
+      <div class="field" style="min-width:200px;"><label>把勾选的记录移入</label><select id="moveDoc"></select></div>
+      <button class="act" onclick="moveChecked()">移动勾选</button>
+      <button class="ghost" style="background:#c00;" onclick="deleteChecked()">删除勾选</button>
+      <span class="saved" id="moveInfo"></span>
+    </div>
+
+    <div id="history" class="hist"><div class="note">还没有记录。</div></div>
+  </div>
+</div>
+
+<div id="overlay" onclick="this.style.display='none'"><img id="overlayImg" src=""></div>
+
+<script>
+window.onerror=function(m,s,l){var d=document.getElementById("errbox");if(d){d.style.display="block";d.textContent="脚本错误："+m+" (第"+l+"行)";}return false;};
+function $ (id){ return document.getElementById(id); }
+function num(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; }
+function fmt(x,d){ return (Math.abs(x)<1e-9?0:x).toFixed(d); }
+function massOf(id, unitId){ var v=num(id); return $(unitId).value==='N' ? v/9.8 : v; }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function fillVolume(Did, Lid, Vid){ var D=num(Did),L=num(Lid); if(D<=0||L<=0)return; $(Vid).value=fmt(Math.PI*D*D*L/4e6,4); recalc(); }
+
+var last = {};
+
+function calcFloatLevel(){
+  var V=num('flV')/1000, m=massOf('flW','flWunit'), rho=num('flrho')*1000, g=9.8;
+  var W0=m*g, F100=rho*g*V;
+  $('fl_W0').textContent=fmt(W0,2)+" N ≈ "+fmt(W0/g,3)+" kg";
+  $('fl_F100').textContent=fmt(F100,2)+" N ≈ "+fmt(F100/g,3)+" kg";
+  $('fl_W100').textContent=fmt((W0-F100)/g,3)+" kg";
+  var rows='';
+  for (var i=0;i<=100;i+=25){ var F=rho*g*V*(i/100), W=W0-F; rows+='<tr><td>'+i+'%</td><td>'+fmt(W/g,3)+'</td><td>'+fmt(W,2)+'</td></tr>'; }
+  $('fl_table').innerHTML=rows;
+  last['液位']='V'+num('flV')+'L / ρ'+num('flrho')+' → 100%挂重 '+fmt((W0-F100)/g,3)+'kg';
+}
+function calcFloatInterface(){
+  var V=num('fiV')/1000, m=massOf('fiW','fiWunit'), r1=num('firho1')*1000, r2=num('firho2')*1000, g=9.8;
+  var W0=m*g, span=(r2-r1)*g*V;
+  $('fi_W0').textContent=fmt(W0,2)+" N ≈ "+fmt(W0/g,3)+" kg";
+  $('fi_span').textContent=fmt(span,2)+" N ≈ "+fmt(span/g,3)+" kg";
+  var rows='';
+  for (var i=0;i<=100;i+=25){ var rhoAt=r1+(r2-r1)*i/100, F=rhoAt*g*V, W=W0-F; rows+='<tr><td>'+i+'%</td><td>'+fmt(W/g,3)+'</td><td>'+fmt(W,2)+'</td></tr>'; }
+  $('fi_table').innerHTML=rows;
+  last['界面']='V'+num('fiV')+'L / ρ1-'+num('firho1')+' / ρ2-'+num('firho2')+' → 量程 '+fmt(span/g,3)+'kg';
+}
+function calcWater(){
+  var itf = document.querySelector('input[name=wmode]:checked').value==='interface';
+  document.querySelectorAll('.w-lvl').forEach(function(e){ e.style.display = itf?'none':'flex'; });
+  document.querySelectorAll('.w-itf').forEach(function(e){ e.style.display = itf?'flex':'none'; });
+  var L=num('wL'), rows='', sum;
+  if (!itf){
+    var rho=num('wrho');
+    for (var i=0;i<=100;i+=25){ var pct = i*rho; rows+='<tr><td>'+i+'%</td><td>'+fmt(pct,2)+'%</td><td>'+fmt(L*pct/100,1)+'</td></tr>'; }
+    sum='液位 / ρ'+num('wrho')+' / 量程 '+num('wL')+'mm';
+  } else {
+    var r1=num('wr1'), r2=num('wr2');
+    for (var i=0;i<=100;i+=25){ var pct = r1*(100-i)+r2*i; rows+='<tr><td>'+i+'%</td><td>'+fmt(pct,2)+'%</td><td>'+fmt(L*pct/100,1)+'</td></tr>'; }
+    sum='界面 / ρ1-'+num('wr1')+' / ρ2-'+num('wr2')+' / 量程 '+num('wL')+'mm';
+  }
+  $('w_table').innerHTML=rows;
+  last['水校-液位']=sum; last['水校-界面']=sum;
+}
+function calcOrifice(){
+  var d=num('od')/1000, D=num('oD')/1000, rho=num('orho')*1000;
+  var alpha=num('oalpha')||1, A0=Math.PI/4*d*d, beta=d/D;
+  var dpRaw=num('odp'), dpPa=$('odpunit').value==='kPa'?dpRaw*1000:dpRaw;
+  var eps=num('oeps');
+  if(!(eps>0)){ var k=num('okappa'),p1=num('op1'),dpp=num('odpkpa');
+    if(k>0&&p1>0&&dpp>0&&p1>dpp){ var tau=(p1-dpp)/p1,b4=Math.pow(beta,4),b8=b4*b4; eps=1-(0.351+0.256*b4+0.93*b8)*(1-Math.pow(tau,1/k)); $('oeps').value=fmt(eps,5);} else eps=1; }
+  var qvIn=num('oqv'), summary;
+  if(qvIn>0){ var qv_s=qvIn/3600, dp=(rho/2)*Math.pow(qv_s/(alpha*eps*A0),2); var out=$('odpunit').value==='kPa'?dp/1000:dp;
+    $('o_qv').textContent=fmt(qvIn,3)+" m³/h"; $('o_qm').textContent=fmt(qvIn*rho,2)+" kg/h"; $('o_beta').textContent=fmt(beta,4)+" ；对应差压 Δp = "+fmt(out,2)+" "+$('odpunit').value;
+    summary='d'+num('od')+'/D'+num('oD')+'/q'+fmt(qvIn,2)+'m³/h → Δp '+fmt(out,2)+$('odpunit').value; }
+  else { var qv_s2=alpha*eps*A0*Math.sqrt(2*dpPa/rho); var qv_h=qv_s2*3600,qm_h=qv_h*rho;
+    $('o_qv').textContent=fmt(qv_h,3)+" m³/h"; $('o_qm').textContent=fmt(qm_h,2)+" kg/h （≈ "+fmt(qm_h/1000,4)+" t/h）"; $('o_beta').textContent=fmt(beta,4)+" ；ε = "+fmt(eps,4);
+    summary='d'+num('od')+'/D'+num('oD')+'/Δp'+num('odp')+$('odpunit').value+' → '+fmt(qv_h,2)+'m³/h'; }
+  last['孔板']=summary;
+}
+
+/* ===== 分类 ===== */
+function loadCats(){ try{ return JSON.parse(localStorage.getItem('meter_cats')||'[]'); }catch(e){ return []; } }
+function persistCats(f){ try{ localStorage.setItem('meter_cats', JSON.stringify(f)); return true; }catch(e){ return false; } }
+function catOptions(){
+  var f=loadCats(), opts='<option value="">未分类</option>';
+  for (var i=0;i<f.length;i++) opts+='<option value="'+f[i].id+'">'+esc(f[i].name)+'</option>';
+  return opts;
+}
+function renderCatSelects(){
+  var opts=catOptions();
+  ['flcat','ficat','wcat','ocat'].forEach(function(id){ if($(id)) $(id).innerHTML=opts; });
+}
+function createCategory(){
+  var name=$('newCatName').value.trim(); if(!name) return;
+  var f=loadCats(); f.push({id:String(Date.now()), name:name}); persistCats(f);
+  $('newCatName').value=''; renderCatSelects(); renderTabs(); renderDocsBar(); renderHistory();
+}
+function catName(id){ var f=loadCats(); for(var i=0;i<f.length;i++) if(f[i].id===id) return f[i].name; return ''; }
+
+function deleteCategory(id){
+  if(!confirm('删除分类“'+catName(id)+'”？里面的记录和文档会移到“未分类”，不会被删掉。')) return;
+  var f=loadCats().filter(function(c){ return c.id!==id; });
+  persistCats(f);
+  var docs=loadDocs(); for(var i=0;i<docs.length;i++) if(docs[i].cat===id) docs[i].cat='';
+  persistDocs(docs);
+  var h=loadHistory(); for(var j=0;j<h.length;j++) if((h[j].cat||h[j].folder)===id){ h[j].cat=''; h[j].folder=''; }
+  persist(h);
+  if(currentCat===id){ currentCat=''; currentDoc=''; }
+  checked={};
+  renderCatSelects(); renderTabs(); renderDocsBar(); renderHistory();
+}
+
+/* ===== 文档 ===== */
+function loadDocs(){ try{ return JSON.parse(localStorage.getItem('meter_docs')||'[]'); }catch(e){ return []; } }
+function persistDocs(f){ try{ localStorage.setItem('meter_docs', JSON.stringify(f)); return true; }catch(e){ return false; } }
+function findDoc(id){ var f=loadDocs(); for(var i=0;i<f.length;i++) if(f[i].id===id) return f[i]; return null; }
+function createDocument(){
+  var name=$('newDocName').value.trim(); var warn=$('docWarn');
+  if(!name){ warn.textContent='先填文档名'; return; }
+  if(!currentCat){ warn.textContent='请先点上面的一个分类页，再建文档'; return; }
+  var f=loadDocs(); f.push({id:String(Date.now()), name:name, cat:currentCat}); persistDocs(f);
+  $('newDocName').value=''; warn.textContent=''; renderDocsBar(); renderHistory();
+}
+function exportDoc(docId){
+  var doc=findDoc(docId); if(!doc) return;
+  var h=loadHistory().filter(function(r){ return r.doc===docId; });
+  var data={ type:'document', name:doc.name, exportedAt:nowStr(), records:h };
+  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=doc.name+'.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+}
+
+/* ===== 分页状态 ===== */
+var currentCat='', currentDoc='', checked={};
+
+function renderTabs(){
+  var f=loadCats(), html='<button class="tabbtn'+(currentCat===''?' active':'')+'" onclick="selectCat(\'\')">全部</button>';
+  for (var i=0;i<f.length;i++){
+    html+='<span class="cattab">'+
+      '<button class="tabbtn'+(currentCat===f[i].id?' active':'')+'" onclick="selectCat(\''+f[i].id+'\')">'+esc(f[i].name)+'</button>'+
+      '<button class="delbtn" title="删除该分类" onclick="deleteCategory(\''+f[i].id+'\')">×</button>'+
+      '</span>';
+  }
+  html+='<input id="newCatName" placeholder="新建分类名" style="width:140px;padding:6px 10px;border:1px solid var(--line);border-radius:14px;font-size:13px;">'+
+        '<button class="ghost" style="padding:5px 12px;" onclick="createCategory()">＋新建分类</button>';
+  $('catTabs').innerHTML=html;
+}
+function selectCat(id){ currentCat=id; currentDoc=''; checked={}; renderTabs(); renderDocsBar(); renderHistory(); }
+function selectDoc(id){ currentDoc=id; renderDocsBar(); renderHistory(); }
+
+function renderDocsBar(){
+  var docs=loadDocs(), h=loadHistory();
+  var list = currentCat==='' ? docs : docs.filter(function(d){ return d.cat===currentCat; });
+  var html='<div class="docrow"><b>文档：</b>'+
+    '<button class="chip'+(currentDoc===''?' active':'')+'" onclick="selectDoc(\'\')">全部记录</button>';
+  for (var i=0;i<list.length;i++){
+    var cnt=h.filter(function(r){return r.doc===list[i].id;}).length;
+    html+='<button class="chip'+(currentDoc===list[i].id?' active':'')+'" onclick="selectDoc(\''+list[i].id+'\')">'+esc(list[i].name)+'（'+cnt+'条）</button>';
+    html+='<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="exportDoc(\''+list[i].id+'\')">导出此文档</button>';
+  }
+  html+='</div>';
+  html+='<div class="docrow"><b>新建文档：</b><input id="newDocName" placeholder="文档名" style="width:180px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;">'+
+        '<button class="ghost" onclick="createDocument()">新建</button><span class="warn" id="docWarn"></span></div>';
+  // 移动目标下拉
+  var moveOpts='<option value="">移出文档（留在本分类）</option>';
+  for (var j=0;j<list.length;j++) moveOpts+='<option value="'+list[j].id+'">'+esc(list[j].name)+'</option>';
+  $('docsBar').innerHTML=html;
+  $('moveDoc').innerHTML=moveOpts;
+}
+function deleteChecked(){
+  var h=loadHistory(), n=0, keep=[];
+  for (var i=0;i<h.length;i++){ if (checked[i]) n++; else keep.push(h[i]); }
+  if (n===0){ $('moveInfo').textContent='先勾选要删除的记录'; return; }
+  if(!confirm('确定删除勾选的 '+n+' 条记录？此操作不可恢复。')) return;
+  persist(keep);
+  checked={};
+  $('moveInfo').textContent='已删除 '+n+' 条'; setTimeout(function(){$('moveInfo').textContent='';},2000);
+  renderDocsBar(); renderHistory();
+}
+function moveChecked(){
+  var h=loadHistory(), docId=$('moveDoc').value, n=0;
+  var doc=docId?findDoc(docId):null;
+  for (var i in checked){
+    if (!checked[i] || !h[i]) continue;
+    h[i].doc = docId || '';
+    if (doc) h[i].cat = doc.cat;
+    n++;
+  }
+  checked={};
+  persist(h);
+  $('moveInfo').textContent='已移动 '+n+' 条'; setTimeout(function(){$('moveInfo').textContent='';},2000);
+  renderDocsBar(); renderHistory();
+}
+
+/* ===== 登记表单 ===== */
+function regFormHTML(prefix){
+  return ''+
+  '<div class="grid">'+
+    '<div class="field"><label>位号（与出厂编号至少填一个）</label><input id="'+prefix+'tag" type="text" placeholder="如 LG888"></div>'+
+    '<div class="field"><label>出厂编号</label><input id="'+prefix+'sn" type="text" placeholder="如 20261120"></div>'+
+    '<div class="field"><label>介质（选填）</label><input id="'+prefix+'medium" type="text" list="mediaList" placeholder="选择或输入"></div>'+
+    '<div class="field"><label>压力类型（选填）</label><input id="'+prefix+'pressure" type="text" list="pressureList" placeholder="如 常压/高压"></div>'+
+  '</div>'+
+  '<div class="grid" style="margin-top:10px;">'+
+    '<div class="field"><label>备注（选填）</label><textarea id="'+prefix+'remark" rows="2" placeholder="备注"></textarea></div>'+
+  '</div>'+
+  '<div class="btn-row">'+
+    '<div class="field" style="min-width:160px;"><label>分类（选填）</label><select id="'+prefix+'cat"></select></div>'+
+    '<div class="field" style="min-width:220px;"><label>照片（选填，最多10张）</label><input id="'+prefix+'photos" type="file" accept="image/*" multiple></div>'+
+    '<button class="act" onclick="saveRecord(\''+prefix+'\')">保存到历史</button>'+
+    '<span class="saved" id="'+prefix+'saved"></span><span class="warn" id="'+prefix+'warn"></span>'+
+  '</div>';
+}
+
+/* ===== 历史 ===== */
+function loadHistory(){ try{ return JSON.parse(localStorage.getItem('meter_history')||'[]'); }catch(e){ return []; } }
+function persist(h){ try{ localStorage.setItem('meter_history', JSON.stringify(h)); return true; }catch(e){ return false; } }
+function nowStr(){ var d=new Date(); function p(n){return (n<10?'0':'')+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
+
+function resizeImage(file, cb){
+  var fr=new FileReader();
+  fr.onload=function(e){ var img=new Image();
+    img.onload=function(){ var maxW=800, scale=Math.min(1,maxW/img.width), w=Math.round(img.width*scale), h=Math.round(img.height*scale);
+      var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h); cb(c.toDataURL('image/jpeg',0.7)); };
+    img.src=e.target.result; };
+  fr.readAsDataURL(file);
+}
+
+function kindOf(prefix){
+  if (prefix==='fl') return '液位';
+  if (prefix==='fi') return '界面';
+  if (prefix==='w') return document.querySelector('input[name=wmode]:checked').value==='interface' ? '水校-界面' : '水校-液位';
+  return '孔板';
+}
+function saveRecord(prefix){
+  var tag=$(prefix+'tag').value.trim(), sn=$(prefix+'sn').value.trim();
+  var savedEl=$(prefix+'saved'), warnEl=$(prefix+'warn'); savedEl.textContent=''; warnEl.textContent='';
+  if(!tag&&!sn){ warnEl.textContent='位号和出厂编号至少要填一个'; return; }
+  var kind=kindOf(prefix);
+  var files=$(prefix+'photos').files;
+  var record={ kind:kind, tag:tag, sn:sn, medium:$(prefix+'medium').value.trim(), pressure:$(prefix+'pressure').value.trim(),
+    remark:$(prefix+'remark').value.trim(), summary:last[kind]||'', time:nowStr(), cat:$(prefix+'cat').value, doc:'', images:[] };
+  var n = files.length>10?10:files.length;
+  if (n===0){ finishSave(record, prefix); }
+  else { for (var i=0;i<n;i++){ (function(f){ resizeImage(f, function(data){ record.images.push(data); if(record.images.length===n) finishSave(record, prefix); }); })(files[i]); } }
+}
+function finishSave(record, prefix){
+  var h=loadHistory(); h.push(record);
+  var savedEl=$(prefix+'saved'), warnEl=$(prefix+'warn');
+  if (persist(h)){ savedEl.textContent='已保存 ✓'; setTimeout(function(){savedEl.textContent='';},2000); }
+  else { warnEl.textContent='数据太大或浏览器限制，未能持久保存。'; }
+  $(prefix+'tag').value=''; $(prefix+'sn').value=''; $(prefix+'medium').value=''; $(prefix+'pressure').value=''; $(prefix+'remark').value=''; $(prefix+'photos').value='';
+  renderDocsBar(); renderHistory();
+}
+
+var editing = null;
+function renderHistory(){
+  var h=loadHistory();
+  var q=($('search').value||'').trim().toLowerCase();
+  var showTime=$('showtime').checked;
+  var box=$('history'); var out='';
+  for (var i=0;i<h.length;i++){
+    var r=h[i];
+    if (currentCat && (r.cat||r.folder)!==currentCat) continue;
+    if (currentDoc && r.doc!==currentDoc) continue;
+    var hay=(r.tag+' '+(r.sn||'')+' '+(r.medium||'')+' '+(r.remark||'')).toLowerCase();
+    if (q && hay.indexOf(q)<0) continue;
+    if (editing===i){ out += editFormHTML(i, r); continue; }
+    var timeField='';
+    if (showTime){ var val=(r.time||'').replace(' ','T').slice(0,16); timeField='<div class="t">时间：<input type="datetime-local" value="'+val+'" onchange="editTime('+i+',this.value)"></div>'; }
+    var thumbs='';
+    if (r.images && r.images.length){ thumbs='<div class="thumbs">';
+      for (var j=0;j<r.images.length;j++) thumbs+='<img src="'+r.images[j]+'" onclick="showImg(this.src)">';
+      thumbs+='</div>'; }
+    var docLabel = r.doc ? ' · 文档：'+esc((findDoc(r.doc)||{}).name||'?') : '';
+    out += '<div class="hist-item"><div class="rec">'+
+      '<input type="checkbox" '+(checked[i]?'checked':'')+' onchange="toggleCheck('+i+',this)">'+
+      '<div style="flex:1;">'+
+      '<span class="k">'+esc(r.kind)+'</span>　位号：'+(r.tag||'—')+'　出厂编号：'+(r.sn||'—')+'　'+
+      '<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="startEdit('+i+')">编辑</button> '+
+      '<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="addPhoto('+i+')">＋照片 '+(r.images?r.images.length:0)+'/10</button>'+
+      '<div class="meta">介质：'+(r.medium||'—')+'　压力：'+(r.pressure||'—')+'　分类：'+esc(catName(r.cat||r.folder)||'未分类')+docLabel+'</div>'+
+      '<div>'+(r.summary||'')+'</div>'+
+      (r.remark?'<div class="remark">备注：'+esc(r.remark)+'</div>':'')+
+      thumbs + timeField +
+      '</div></div></div>';
+  }
+  box.innerHTML = out ? out : '<div class="note">这一页还没有记录。</div>';
+}
+function toggleCheck(i, el){ checked[i]=el.checked; }
+function editFormHTML(i, r){
+  var catOpts=catOptions();
+  return '<div class="hist-item editform">'+
+    '<b>编辑记录</b>'+
+    '<div class="grid">'+
+      '<div class="field"><label>位号</label><input id="e_tag" value="'+esc(r.tag)+'"></div>'+
+      '<div class="field"><label>出厂编号</label><input id="e_sn" value="'+esc(r.sn||'')+'"></div>'+
+      '<div class="field"><label>介质</label><input id="e_medium" list="mediaList" value="'+esc(r.medium||'')+'"></div>'+
+      '<div class="field"><label>压力类型</label><input id="e_pressure" list="pressureList" value="'+esc(r.pressure||'')+'"></div>'+
+    '</div>'+
+    '<div class="grid" style="margin-top:8px;">'+
+      '<div class="field"><label>备注</label><textarea id="e_remark" rows="2">'+esc(r.remark||'')+'</textarea></div>'+
+      '<div class="field"><label>分类</label><select id="e_cat">'+catOpts+'</select></div>'+
+    '</div>'+
+    '<div class="btn-row">'+
+      '<button class="act" onclick="commitEdit('+i+')">保存</button>'+
+      '<button class="ghost" onclick="cancelEdit()">取消</button>'+
+    '</div></div>';
+}
+function startEdit(i){ editing=i; renderHistory(); var s=$('e_cat'); if(s) s.value=(loadHistory()[i].cat||loadHistory()[i].folder||''); }
+function cancelEdit(){ editing=null; renderHistory(); }
+function commitEdit(i){
+  var h=loadHistory(); if(!h[i]) return;
+  var tag=$('e_tag').value.trim(), sn=$('e_sn').value.trim();
+  if(!tag&&!sn){ alert('位号和出厂编号至少要填一个'); return; }
+  h[i].tag=tag; h[i].sn=sn; h[i].medium=$('e_medium').value.trim(); h[i].pressure=$('e_pressure').value.trim(); h[i].remark=$('e_remark').value.trim(); h[i].cat=$('e_cat').value;
+  persist(h); editing=null; renderDocsBar(); renderHistory();
+}
+function editTime(i, val){ var h=loadHistory(); if(!h[i])return; h[i].time=(val||'').replace('T',' ')+':00'; persist(h); renderHistory(); }
+function addPhoto(i){
+  var h=loadHistory(); if(!h[i])return;
+  if((h[i].images||[]).length>=10){ alert('每条最多10张'); return; }
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true;
+  inp.onchange=function(){
+    var room=10-(h[i].images||[]).length, n=Math.min(inp.files.length, room), done=0;
+    if(n===0) return;
+    for (var k=0;k<n;k++){ (function(f){ resizeImage(f, function(data){ h[i].images.push(data); done++; if(done===n){ persist(h); renderHistory(); } }); })(inp.files[k]); }
+  };
+  inp.click();
+}
+function showImg(src){ $('overlayImg').src=src; $('overlay').style.display='flex'; }
+function clearHistory(){ if(confirm('确定清空全部历史记录？')){ try{localStorage.removeItem('meter_history');}catch(e){} renderHistory(); } }
+
+/* ===== 导入 ===== */
+function importData(inp){
+  var f=inp.files[0]; if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(e){
+    try{
+      var data=JSON.parse(e.target.result);
+      var records = data.records||[];
+      if (data.type==='document' && data.name){
+        var docs=loadDocs(), doc=null;
+        for (var i=0;i<docs.length;i++) if (docs[i].name===data.name) { doc=docs[i]; break; }
+        if (!doc){ doc={id:String(Date.now()), name:data.name, cat:currentCat||''}; docs.push(doc); persistDocs(docs); }
+        for (var j=0;j<records.length;j++) records[j].doc=doc.id; if(currentCat) for (var k=0;k<records.length;k++) records[k].cat=currentCat;
+      }
+      var h=loadHistory().concat(records);
+      persist(h);
+      if (data.categories && data.categories.length){ persistCats(loadCats().concat(data.categories)); }
+      renderCatSelects(); renderTabs(); renderDocsBar(); renderHistory();
+    }catch(err){ alert('导入失败：文件不是本工具导出的格式'); }
+  };
+  fr.readAsText(f,'utf-8');
+}
+
+function recalc(){ calcFloatLevel(); calcFloatInterface(); calcWater(); calcOrifice(); }
+document.addEventListener('input', recalc);
+document.addEventListener('change', recalc);
+
+['fl','fi','w','o'].forEach(function(p){ var el=$('reg_'+p); if(el) el.innerHTML=regFormHTML(p); });
+renderCatSelects();
+renderTabs();
+renderDocsBar();
+recalc();
+renderHistory();
+</script>
+</body>
+</html>
