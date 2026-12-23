@@ -76,7 +76,7 @@
 <body>
 <div class="wrap">
   <h1>仪表校验计算器</h1>
-  <div class="sub">填数字点“计算”。历史里：分类是一页一页的；每个分类里可新建“文档”；勾选记录移进文档；整个文档可导出。</div>
+  <div class="sub">填数字点“计算”。历史里：分类是一页一页的；每个分类里可新建“文档”；勾选记录移进文档；整个文档可导出成 Word 文档（.docx，可直接打印）。</div>
   <div id="errbox"></div>
 
   <datalist id="mediaList"><option value="水"><option value="轻油"><option value="重油"><option value="原油"><option value="液化气"><option value="天然气"><option value="蒸汽"><option value="空气"><option value="酸碱液"><option value="浆料"><option value="其他"></datalist>
@@ -387,7 +387,148 @@ function createDocument(){
   var f=loadDocs(); f.push({id:String(Date.now()), name:name, cat:currentCat}); persistDocs(f);
   $('newDocName').value=''; warn.textContent=''; renderDocsBar(); renderHistory();
 }
-function exportDoc(docId){
+/* ===== 导出：Word 文档（.docx） ===== */
+var _dimCache = {};
+function _imgDim(src){
+  return new Promise(function(res){
+    var im=new Image();
+    im.onload=function(){ res({w:im.naturalWidth||300, h:im.naturalHeight||200}); };
+    im.onerror=function(){ res({w:0,h:0}); };
+    im.src=src;
+  });
+}
+var _CRC_T=null;
+function crc32(u8){
+  if(!_CRC_T){ _CRC_T=[]; for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); _CRC_T[n]=c>>>0; } }
+  var c=0xFFFFFFFF;
+  for(var i=0;i<u8.length;i++) c=_CRC_T[(c^u8[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  var enc=new TextEncoder(), locals=[], centrals=[], off=0;
+  for(var i=0;i<files.length;i++){
+    var nb=enc.encode(files[i].name), d=files[i].data, crc=crc32(d);
+    var lh=new Uint8Array(30+nb.length), lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true); lv.setUint16(8,0,true);
+    lv.setUint16(10,0,true); lv.setUint16(12,0x21,true);
+    lv.setUint32(14,crc,true); lv.setUint32(18,d.length,true); lv.setUint32(22,d.length,true);
+    lv.setUint16(26,nb.length,true); lv.setUint16(28,0,true);
+    lh.set(nb,30);
+    locals.push(lh,d);
+    var ch=new Uint8Array(46+nb.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,0x0800,true);
+    cv.setUint16(10,0,true); cv.setUint16(12,0,true); cv.setUint16(14,0x21,true);
+    cv.setUint32(16,crc,true); cv.setUint32(20,d.length,true); cv.setUint32(24,d.length,true);
+    cv.setUint16(28,nb.length,true);
+    cv.setUint32(42,off,true);
+    ch.set(nb,46);
+    centrals.push(ch);
+    off += lh.length + d.length;
+  }
+  var cdSize=0; for(i=0;i<centrals.length;i++) cdSize+=centrals[i].length;
+  var end=new Uint8Array(22), ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);
+  ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+  ev.setUint32(12,cdSize,true); ev.setUint32(16,off,true);
+  var out=new Uint8Array(off+cdSize+22), p=0;
+  for(i=0;i<locals.length;i++){ out.set(locals[i],p); p+=locals[i].length; }
+  for(i=0;i<centrals.length;i++){ out.set(centrals[i],p); p+=centrals[i].length; }
+  out.set(end,p);
+  return out;
+}
+function b64ToBytes(b64){ var bin=atob(b64), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function xmlEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function wRun(text, o){
+  o=o||{};
+  var rPr='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="宋体"/>'+(o.b?'<w:b/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+(o.sz||21)+'"/><w:szCs w:val="'+(o.sz||21)+'"/></w:rPr>';
+  var t=xmlEsc(text).replace(/\r/g,'').split('\n').join('</w:t><w:br/><w:t xml:space="preserve">');
+  return '<w:r>'+rPr+'<w:t xml:space="preserve">'+t+'</w:t></w:r>';
+}
+function wPara(text, o){
+  o=o||{};
+  var pPr='<w:pPr>'+(o.after!=null?'<w:spacing w:after="'+o.after+'"/>':'')+(o.align?'<w:jc w:val="'+o.align+'"/>':'')+'</w:pPr>';
+  return '<w:p>'+pPr+wRun(text,o)+'</w:p>';
+}
+function wCell(xml, o){
+  o=o||{};
+  var tcPr='<w:tcPr><w:tcW w:w="0" w:type="auto"/>'+(o.span?'<w:gridSpan w:val="'+o.span+'"/>':'')+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>';
+  return '<w:tc>'+tcPr+xml+'</w:tc>';
+}
+function wImage(rid, cx, cy, id){
+  return '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="照片'+id+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+id+'" name="photo'+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+}
+function buildDocx(doc, recs){
+  var media=[], rels='', ridN=0, pid=0, body='';
+  body += wPara((doc.name||'文档'), {b:true, sz:36, align:'center', after:80});
+  body += wPara('分类：'+(catName(doc.cat||'')||'未分类')+'　｜　导出时间：'+nowStr()+'　｜　共 '+recs.length+' 条', {sz:18, color:'666666', align:'center', after:200});
+  if(!recs.length) body += wPara('（此文档还没有记录）', {sz:21, align:'center'});
+  var tblPr='<w:tblPr><w:tblW w:w="9018" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:left w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:right w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="808080"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>';
+  var grid='<w:tblGrid><w:gridCol w:w="1200"/><w:gridCol w:w="2400"/><w:gridCol w:w="1200"/><w:gridCol w:w="4218"/></w:tblGrid>';
+  function kc(t){ return wCell(wPara(t,{b:true,sz:20}), {fill:'F2F4F7'}); }
+  function vc(t){ return wCell(wPara(t,{sz:20})); }
+  function krow(k1,v1,k2,v2){ return '<w:tr>'+kc(k1)+vc(v1)+kc(k2)+vc(v2)+'</w:tr>'; }
+  function kwide(k,v){ return '<w:tr>'+kc(k)+wCell(wPara(v,{sz:20}),{span:3})+'</w:tr>'; }
+  for(var i=0;i<recs.length;i++){
+    var r=recs[i];
+    body += wPara('第 '+(i+1)+' 条', {b:true, sz:24, after:40});
+    var rows='';
+    rows += krow('类型', r.kind||'—', '位号', r.tag||'—');
+    rows += krow('出厂编号', r.sn||'—', '介质', r.medium||'—');
+    rows += krow('压力类型', r.pressure||'—', '分类', catName(r.cat||r.folder||'')||'未分类');
+    rows += krow('记录时间', r.time||'—', '文档', doc.name||'—');
+    rows += kwide('校验结果', r.summary||'—');
+    if(r.remark) rows += kwide('备注', r.remark);
+    var imgs=r.images||[], cellPs='';
+    for(var j=0;j<imgs.length;j++){
+      var src=imgs[j]||''; var m=/^data:image\/([a-zA-Z0-9]+);base64,(.*)$/.exec(src); if(!m) continue;
+      var ext=m[1].toLowerCase(); if(ext==='jpg') ext='jpeg';
+      var dm=(_dimCache[src])||{w:300,h:200}; if(!dm.w||!dm.h) dm={w:300,h:200};
+      var cx=1143000, cy=Math.max(1,Math.round(cx*dm.h/dm.w));
+      var nm='image'+(media.length+1)+'.'+(ext==='png'?'png':(ext==='gif'?'gif':'jpeg'));
+      media.push({name:'word/media/'+nm, data:b64ToBytes(m[2])});
+      ridN++; var rid='rId'+(100+ridN);
+      rels += '<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+nm+'"/>';
+      pid++;
+      cellPs += wImage(rid, cx, cy, pid);
+    }
+    if(cellPs) rows += '<w:tr>'+kc('照片')+wCell(cellPs,{span:3})+'</w:tr>';
+    body += '<w:tbl>'+tblPr+grid+rows+'</w:tbl>';
+    body += wPara('', {sz:10, after:100});
+  }
+  var docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'+
+    '<w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Default Extension="jpeg" ContentType="image/jpeg"/>'+
+    '<Default Extension="png" ContentType="image/png"/>'+
+    '<Default Extension="gif" ContentType="image/gif"/>'+
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+    '</Types>';
+  var rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'+
+    '</Relationships>';
+  var docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'</Relationships>';
+  var enc=new TextEncoder();
+  var files=[{name:'[Content_Types].xml', data:enc.encode(ct)},{name:'_rels/.rels', data:enc.encode(rootRels)},{name:'word/document.xml', data:enc.encode(docXml)},{name:'word/_rels/document.xml.rels', data:enc.encode(docRels)}];
+  for(var k=0;k<media.length;k++) files.push({name:media[k].name, data:media[k].data});
+  return zipStore(files);
+}
+async function exportDoc(docId){
+  var doc=findDoc(docId); if(!doc) return;
+  var recs=loadHistory().filter(function(r){ return r.doc===docId; });
+  for(var i=0;i<recs.length;i++){ var im=recs[i].images||[]; for(var j=0;j<im.length;j++){ if(!_dimCache[im[j]]) _dimCache[im[j]]=await _imgDim(im[j]); } }
+  var bytes=buildDocx(doc, recs);
+  var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=(doc.name||'文档').replace(/[\\/:*?"<>|]/g,'_')+'.docx'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+}
+function exportDocJson(docId){
   var doc=findDoc(docId); if(!doc) return;
   var h=loadHistory().filter(function(r){ return r.doc===docId; });
   var data={ type:'document', name:doc.name, exportedAt:nowStr(), records:h };
@@ -423,7 +564,8 @@ function renderDocsBar(){
   for (var i=0;i<list.length;i++){
     var cnt=h.filter(function(r){return r.doc===list[i].id;}).length;
     html+='<button class="chip'+(currentDoc===list[i].id?' active':'')+'" onclick="selectDoc(\''+list[i].id+'\')">'+esc(list[i].name)+'（'+cnt+'条）</button>';
-    html+='<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="exportDoc(\''+list[i].id+'\')">导出此文档</button>';
+    html+='<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="exportDoc(\''+list[i].id+'\')">导出Word文档</button>';
+    html+='<button class="ghost" style="padding:3px 8px;font-size:12px;background:#8a9199;" onclick="exportDocJson(\''+list[i].id+'\')">备份(.json)</button>';
   }
   html+='</div>';
   html+='<div class="docrow"><b>新建文档：</b><input id="newDocName" placeholder="文档名" style="width:180px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;">'+
