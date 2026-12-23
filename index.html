@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a6cd4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>仪表校验计算器</title>
 <style>
   :root { --line:#d0d7de; --bg:#f6f8fa; --ink:#1f2328; --acc:#0b6bcb; --acc-dark:#084d8f; --ok:#1a7f37; }
@@ -77,11 +80,68 @@
   .mobhelp-body .mh-t { font-weight:700; color:var(--acc-dark); margin-top:12px; }
   @media print { body{background:#fff;} .wrap{max-width:none;padding:0;} .card{box-shadow:none;break-inside:avoid;} }
 </style>
+<style>
+  /* ===== iOS 风格与流畅度优化 ===== */
+  :root { --ease:cubic-bezier(.25,.8,.25,1); --line:#d9dee5; --acc:#0a6cd4; --acc-dark:#08529f; --bg:#f4f6f9; }
+  * { -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; background:#eef1f5; }
+  .wrap { max-width:960px; padding:22px 16px 80px; }
+  h1 { font-size:26px; letter-spacing:.3px; margin:0 0 6px; }
+  .sub { font-size:14px; line-height:1.65; margin:0 0 22px; }
+  .toolhead { background:linear-gradient(180deg,#1680e8,#0a66cc); padding:13px 18px; border-radius:16px 16px 0 0; margin-top:30px; font-size:18px; letter-spacing:.3px; box-shadow:0 1px 0 rgba(255,255,255,.15) inset; }
+  .card { border:1px solid rgba(15,23,42,.07); border-top:none; border-radius:0 0 18px 18px; padding:20px; margin-bottom:10px; box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -18px rgba(16,24,40,.22); }
+  .card.first { border-top:1px solid rgba(15,23,42,.07); border-radius:18px; }
+  .card h2 { font-size:17px; margin:0 0 14px; border-bottom:1px solid rgba(15,23,42,.07); padding-bottom:10px; }
+  .field label { font-size:13px; margin-bottom:6px; }
+  .field input, .field select, .field textarea { font:inherit; font-size:16px; padding:11px 12px; border:1px solid var(--line); border-radius:11px; background:#fff;
+    transition:border-color .18s, box-shadow .18s, background-color .18s; -webkit-appearance:none; appearance:none; }
+  .field select { background-image:linear-gradient(45deg,transparent 50%,#8a9199 50%),linear-gradient(135deg,#8a9199 50%,transparent 50%); background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:30px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline:none; border-color:var(--acc); box-shadow:0 0 0 3.5px rgba(10,108,212,.16); }
+  .field input:disabled { background:#f1f3f6; }
+  button, .tabbtn, .chip { touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  button.act, button.ghost, .tabbtn, .chip, .delbtn { transition:transform .16s var(--ease), background-color .18s, color .18s, border-color .18s, box-shadow .18s, opacity .18s; }
+  button.act { padding:10px 22px; border-radius:12px; font-size:15px; font-weight:600; box-shadow:0 1px 2px rgba(10,62,122,.25),0 6px 14px -8px rgba(10,108,212,.55); }
+  button.ghost { padding:9px 16px; border-radius:12px; font-size:14px; background:#6b7480; }
+  button.act:active, button.ghost:active, .tabbtn:active, .chip:active, .delbtn:active { transform:scale(.95); }
+  button.act:hover { background:var(--acc-dark); }
+  .tabbtn, .chip { border-radius:999px; padding:7px 15px; font-size:14px; background:#fff; box-shadow:0 1px 1px rgba(16,24,40,.04); }
+  .tabbtn.active, .chip.active { background:var(--acc-dark); border-color:var(--acc-dark); box-shadow:0 2px 6px -2px rgba(8,82,159,.5); }
+  .hist-item { border:1px solid rgba(15,23,42,.08); border-radius:14px; padding:12px 14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(16,24,40,.03); }
+  .thumbs img { border-radius:9px; }
+  details { border-radius:12px; background:#f6f8fa; border:1px solid rgba(15,23,42,.06); border-style:solid; padding:11px 14px; }
+  details summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  details summary::-webkit-details-marker { display:none; }
+  details summary::after { content:""; flex:none; width:8px; height:8px; margin-right:3px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); opacity:.7; transition:transform .26s var(--ease); }
+  details[open] summary::after { transform:rotate(-135deg); }
+  td button { white-space:nowrap; padding:6px 12px; }
+  .grid { align-items:end; }
+  input[type=file] { padding:7px 8px; font-size:14px; }
+  input[type=file]::file-selector-button { -webkit-appearance:none; appearance:none; border:none; background:var(--acc); color:#fff; padding:9px 14px; border-radius:10px; font-size:14px; font-weight:600; margin-right:10px; cursor:pointer; font-family:inherit; transition:background-color .18s, transform .16s var(--ease); }
+  input[type=file]::file-selector-button:active { transform:scale(.95); }
+  input[type=checkbox] { accent-color:var(--acc); width:17px; height:17px; }
+  .docbar { border-radius:12px; background:#f6f8fa; border-style:dashed; }
+  table { font-variant-numeric:tabular-nums; }
+  .big { font-variant-numeric:tabular-nums; letter-spacing:-.2px; }
+  #overlay { background:rgba(0,0,0,.8); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  @media (max-width:600px) {
+    .wrap { padding:16px 12px 72px; }
+    h1 { font-size:23px; }
+    .card { padding:15px; }
+    .grid { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+    .toolhead { padding:12px 15px; font-size:17px; margin-top:24px; }
+    .big { font-size:24px; }
+    .hist-tools { gap:10px; }
+    .btn-row { gap:8px; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+</style>
 </head>
 <body>
 <div class="wrap">
   <h1>仪表校验计算器</h1>
-  <div class="sub">填数字点“计算”。历史里：分类是一页一页的；每个分类里可新建“文档”；勾选记录移进文档；整个文档可导出成 Word 文档（.docx，可直接打印）。</div>
+  <div class="sub">填数字即时出结果。历史记录里直接点「导出Word（勾选 / 全部）」导出并发送；电脑端用「导入文件」打开；分类和文档是可选的归组功能。</div>
   <div id="errbox"></div>
 
   <datalist id="mediaList"><option value="水"><option value="轻油"><option value="重油"><option value="原油"><option value="液化气"><option value="天然气"><option value="蒸汽"><option value="空气"><option value="酸碱液"><option value="浆料"><option value="其他"></datalist>
@@ -237,9 +297,9 @@
 
   <!-- ============ 历史记录 ============ -->
   <div class="toolhead">历史记录</div>
-  <div class="card first">
+  <div class="card first" id="histCard">
     <div class="hist-tools">
-      <div class="field" style="flex:1;min-width:180px;"><label>搜索（位号/编号/介质/备注）</label><input id="search" type="text" oninput="renderHistory()"></div>
+      <div class="field" style="flex:1;min-width:180px;"><label>搜索（位号/编号/介质/备注）</label><input id="search" type="search" oninput="scheduleHistory()"></div>
       <label style="font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="showtime" onchange="renderHistory()"> 显示/修改时间</label>
       <button class="ghost" onclick="clearHistory()">清空</button>
       <div class="field" style="min-width:220px;"><label>导入文件（Word .docx / .json）</label><input id="importFile" type="file" accept=".json,.docx,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="importData(this)"></div>
@@ -303,7 +363,7 @@ function fmt(x,d){ return (Math.abs(x)<1e-9?0:x).toFixed(d); }
 function massOf(id, unitId){ var v=num(id); return $(unitId).value==='N' ? v/9.8 : v; }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-function fillVolume(Did, Lid, Vid){ var D=num(Did),L=num(Lid); if(D<=0||L<=0)return; $(Vid).value=fmt(Math.PI*D*D*L/4e6,4); recalc(); }
+function fillVolume(Did, Lid, Vid){ var D=num(Did),L=num(Lid); if(D<=0||L<=0)return; $(Vid).value=fmt(Math.PI*D*D*L/4e6,4); scheduleRecalc(); }
 
 var last = {};
 
@@ -328,10 +388,15 @@ function calcFloatInterface(){
   $('fi_table').innerHTML=rows;
   last['界面']='V'+num('fiV')+'L / ρ1-'+num('firho1')+' / ρ2-'+num('firho2')+' → 量程 '+fmt(span/g,3)+'kg';
 }
+var _wMode='', _wLvlEls=null, _wItfEls=null;
 function calcWater(){
+  if(!_wLvlEls || !_wLvlEls.length){ _wLvlEls=document.querySelectorAll('.w-lvl'); _wItfEls=document.querySelectorAll('.w-itf'); }
   var itf = document.querySelector('input[name=wmode]:checked').value==='interface';
-  document.querySelectorAll('.w-lvl').forEach(function(e){ e.style.display = itf?'none':'flex'; });
-  document.querySelectorAll('.w-itf').forEach(function(e){ e.style.display = itf?'flex':'none'; });
+  if(itf!==_wMode || !_wLvlEls.length){
+    _wMode=itf;
+    for(var q=0;q<_wLvlEls.length;q++) _wLvlEls[q].style.display = itf?'none':'flex';
+    for(var q2=0;q2<_wItfEls.length;q2++) _wItfEls[q2].style.display = itf?'flex':'none';
+  }
   var L=num('wL'), rows='', sum;
   if (!itf){
     var rho=num('wrho');
@@ -778,7 +843,7 @@ function renderHistory(){
     if (showTime){ var val=(r.time||'').replace(' ','T').slice(0,16); timeField='<div class="t">时间：<input type="datetime-local" value="'+val+'" onchange="editTime('+i+',this.value)"></div>'; }
     var thumbs='';
     if (r.images && r.images.length){ thumbs='<div class="thumbs">';
-      for (var j=0;j<r.images.length;j++) thumbs+='<img src="'+r.images[j]+'" onclick="showImg(this.src)">';
+      for (var j=0;j<r.images.length;j++) thumbs+='<img src="'+r.images[j]+'" loading="lazy" decoding="async" onclick="showImg(this.src)">';
       thumbs+='</div>'; }
     var docLabel = r.doc ? ' · 文档：'+esc((findDoc(r.doc)||{}).name||'?') : '';
     out += '<div class="hist-item"><div class="rec">'+
@@ -939,8 +1004,47 @@ function importData(inp){
 function moveInfoShow(msg){ var el=$('moveInfo'); if(!el) return; el.textContent=msg; clearTimeout(moveInfoShow._t); moveInfoShow._t=setTimeout(function(){ el.textContent=''; },6000); }
 
 function recalc(){ calcFloatLevel(); calcFloatInterface(); calcWater(); calcOrifice(); calcTankWater(); }
-document.addEventListener('input', recalc);
-document.addEventListener('change', recalc);
+var _recalcRaf=0;
+function scheduleRecalc(){
+  if(_recalcRaf) return;
+  _recalcRaf=requestAnimationFrame(function(){ _recalcRaf=0; recalc(); });
+}
+var _histTimer=0;
+function scheduleHistory(){
+  clearTimeout(_histTimer);
+  _histTimer=setTimeout(function(){ _histTimer=0; renderHistory(); },120);
+}
+function _inHist(t){ return !!(t && t.closest && t.closest('#histCard')); }
+document.addEventListener('input', function(e){ if(_inHist(e.target)) return; scheduleRecalc(); }, {passive:true});
+document.addEventListener('change', function(e){ if(_inHist(e.target)) return; scheduleRecalc(); }, {passive:true});
+
+/* 折叠区平滑展开 / 收起 */
+document.addEventListener('click', function(e){
+  var s = e.target && e.target.closest ? e.target.closest('summary') : null;
+  if(!s) return;
+  var d = s.parentNode;
+  if(!d || d.tagName!=='DETAILS') return;
+  if(d._anim){ e.preventDefault(); return; }
+  var body=null;
+  for(var c=d.firstElementChild; c; c=c.nextElementSibling){ if(c!==s){ body=c; break; } }
+  if(!body || !body.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  e.preventDefault();
+  d._anim=true;
+  if(!d.open){
+    d.open=true;
+    var h=body.offsetHeight;
+    body.style.overflow='hidden';
+    var a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+    var fin=function(){ body.style.overflow=''; d._anim=false; };
+    a.onfinish=fin; setTimeout(fin,400);
+  } else {
+    var h2=body.offsetHeight;
+    body.style.overflow='hidden';
+    var b2=body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,.2,1)'});
+    var fin2=function(){ body.style.overflow=''; d.open=false; d._anim=false; };
+    b2.onfinish=fin2; setTimeout(fin2,400);
+  }
+});
 
 ['fl','fi','w','o','tw'].forEach(function(p){ var el=$('reg_'+p); if(el) el.innerHTML=regFormHTML(p); });
 renderCatSelects();
