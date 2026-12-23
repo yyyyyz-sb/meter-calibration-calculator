@@ -70,6 +70,11 @@
   #overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:50; align-items:center; justify-content:center; }
   #overlay img { max-width:92vw; max-height:92vh; border-radius:8px; }
   #errbox { display:none; background:#ffeef0; color:#c00; border:1px solid #f5c6cb; border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:14px; }
+  .mobhelp { margin-top:16px; }
+  .mobhelp summary { font-size:15px; }
+  .mobhelp-body { font-size:14px; line-height:1.75; margin-top:10px; }
+  .mobhelp-body p { margin:6px 0; }
+  .mobhelp-body .mh-t { font-weight:700; color:var(--acc-dark); margin-top:12px; }
   @media print { body{background:#fff;} .wrap{max-width:none;padding:0;} .card{box-shadow:none;break-inside:avoid;} }
 </style>
 </head>
@@ -252,6 +257,31 @@
     </div>
 
     <div id="history" class="hist"><div class="note">还没有记录。</div></div>
+
+    <details class="mobhelp">
+      <summary>手机端怎么保存并发送导出文件？点开看教程</summary>
+      <div class="mobhelp-body">
+        <p class="mh-t">① 先在手机浏览器里打开本页</p>
+        <p>如果是在微信 / QQ 里点开的链接，先点右上角「…」→「在浏览器打开」（iPhone 选「在 Safari 中打开」）。微信内置浏览器下载不了文件。</p>
+
+        <p class="mh-t">② 导出 Word 文档</p>
+        <p>滑到上面「历史记录 → 文档」那一行，点「导出Word文档」，手机开始下载「文档名.docx」。</p>
+
+        <p class="mh-t">③ 安卓手机（Chrome、Edge、华为 / 小米 / OPPO / vivo 浏览器）</p>
+        <p>· 下载完成后通知栏会提示「已下载」；文件在「文件管理 → Download（下载）」文件夹里。</p>
+        <p>· 发送到微信：点下载完成的通知 →「分享」→ 微信；或 文件管理 → Download → 长按该文件 → 分享 → 微信；或在微信聊天窗口点「＋」→「文件」→「手机文件」→ 找到 Download 里的 docx → 发送。</p>
+
+        <p class="mh-t">④ 苹果手机（Safari）</p>
+        <p>· 点「导出Word文档」后弹出「要下载吗？」→ 点「下载」；下载完点地址栏旁的「↓」箭头能看到它。</p>
+        <p>· 文件存在「文件」App →「下载项」里。</p>
+        <p>· 发送到微信：打开「文件」App →「下载项」→ 长按该文件 →「共享」→ 微信 → 选联系人；或在微信聊天窗口点「＋」→「文件」→「手机文件」→ 选该 docx → 发送。</p>
+
+        <p class="mh-t">⑤ 记录里的照片</p>
+        <p>在记录里点一下缩略图放大 → 长按图片 →「存储到照片」/「保存图片」；再到相册里长按图片 → 分享 → 微信。</p>
+
+        <p class="note">小提示：导出的 .docx 用手机上的 WPS 或 Word 都能打开；点「导出Word文档」没反应，基本都是还在微信内置浏览器里，按第①步换到系统浏览器再试。</p>
+      </div>
+    </details>
   </div>
 </div>
 
