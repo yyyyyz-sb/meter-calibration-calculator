@@ -266,12 +266,13 @@
 
         <p class="mh-t">② 导出 Word 文档</p>
         <p>滑到上面「历史记录 → 文档」那一行，点「导出Word文档」，手机开始下载「文档名.docx」。</p>
+        <p style="color:#c00;">手机上看不到「导出Word文档」按钮？记录和文档只存在当前这台设备的浏览器里（电脑和手机不通），手机是空的所以没有这行按钮。两个办法：① 在电脑上导出 Word，用微信把 .docx 发到手机；② 在电脑上点「备份(.json)」发到手机，手机在本页「历史记录 → 导入文档文件（.json）」里选它，记录和文档就过来了，按钮也会出现。</p>
 
         <p class="mh-t">③ 安卓手机（Chrome、Edge、华为 / 小米 / OPPO / vivo 浏览器）</p>
         <p>· 下载完成后通知栏会提示「已下载」；文件在「文件管理 → Download（下载）」文件夹里。</p>
         <p>· 发送到微信：点下载完成的通知 →「分享」→ 微信；或 文件管理 → Download → 长按该文件 → 分享 → 微信；或在微信聊天窗口点「＋」→「文件」→「手机文件」→ 找到 Download 里的 docx → 发送。</p>
 
-        <p class="mh-t">④ 苹果手机（Safari）</p>
+        <p class="mh-t">④ 苹果手机（用 iPhone 才看，安卓手机跳过这一节）</p>
         <p>· 点「导出Word文档」后弹出「要下载吗？」→ 点「下载」；下载完点地址栏旁的「↓」箭头能看到它。</p>
         <p>· 文件存在「文件」App →「下载项」里。</p>
         <p>· 发送到微信：打开「文件」App →「下载项」→ 长按该文件 →「共享」→ 微信 → 选联系人；或在微信聊天窗口点「＋」→「文件」→「手机文件」→ 选该 docx → 发送。</p>
@@ -597,6 +598,7 @@ function renderDocsBar(){
     html+='<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="exportDoc(\''+list[i].id+'\')">导出Word文档</button>';
     html+='<button class="ghost" style="padding:3px 8px;font-size:12px;background:#8a9199;" onclick="exportDocJson(\''+list[i].id+'\')">备份(.json)</button>';
   }
+  if(!list.length) html+='<span style="font-size:12px;color:#c00;">这台设备还没有文档：先在下面「新建文档」并把勾选记录移进去，这一行就会出现「导出Word文档」</span>';
   html+='</div>';
   html+='<div class="docrow"><b>新建文档：</b><input id="newDocName" placeholder="文档名" style="width:180px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;">'+
         '<button class="ghost" onclick="createDocument()">新建</button><span class="warn" id="docWarn"></span></div>';
