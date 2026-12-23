@@ -242,7 +242,13 @@
       <div class="field" style="flex:1;min-width:180px;"><label>搜索（位号/编号/介质/备注）</label><input id="search" type="text" oninput="renderHistory()"></div>
       <label style="font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer;"><input type="checkbox" id="showtime" onchange="renderHistory()"> 显示/修改时间</label>
       <button class="ghost" onclick="clearHistory()">清空</button>
-      <div class="field" style="min-width:200px;"><label>导入文档文件（.json）</label><input id="importFile" type="file" accept=".json,application/json" onchange="importData(this)"></div>
+      <div class="field" style="min-width:220px;"><label>导入文件（Word .docx / .json）</label><input id="importFile" type="file" accept=".json,.docx,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="importData(this)"></div>
+    </div>
+
+    <div class="btn-row" style="margin:4px 0 10px;">
+      <button class="act" onclick="exportRecordsDocx()">导出Word（勾选 / 全部）</button>
+      <span class="note" style="margin:0;flex:1;min-width:200px;">不用建文档、不用选分类：勾了记录就导出勾选的，没勾就导出当前这一页的全部记录。文件发到电脑后，在电脑端「导入文件」里选它就能导入。</span>
+      <span class="saved" id="expInfo"></span>
     </div>
 
     <div class="tabs" id="catTabs"></div>
@@ -264,9 +270,10 @@
         <p class="mh-t">① 先在手机浏览器里打开本页</p>
         <p>如果是在微信 / QQ 里点开的链接，先点右上角「…」→「在浏览器打开」（iPhone 选「在 Safari 中打开」）。微信内置浏览器下载不了文件。</p>
 
-        <p class="mh-t">② 导出 Word 文档</p>
-        <p>滑到上面「历史记录 → 文档」那一行，点「导出Word文档」，手机开始下载「文档名.docx」。</p>
-        <p style="color:#c00;">手机上看不到「导出Word文档」按钮？记录和文档只存在当前这台设备的浏览器里（电脑和手机不通），手机是空的所以没有这行按钮。两个办法：① 在电脑上导出 Word，用微信把 .docx 发到手机；② 在电脑上点「备份(.json)」发到手机，手机在本页「历史记录 → 导入文档文件（.json）」里选它，记录和文档就过来了，按钮也会出现。</p>
+        <p class="mh-t">② 导出成 Word 文件（手机、电脑都行）</p>
+        <p>滑到「历史记录」最上面，点绿色按钮「导出Word（勾选 / 全部）」：勾了记录就只导出勾选的，没勾就导出当前这一页的全部记录。不需要先建文档，也不用选文件夹。点完浏览器直接下载一个 .docx 文件，比如「全部校验记录_20261223-1540.docx」。</p>
+        <p><b>发到电脑后怎么用：</b>电脑打开本页 →「历史记录 → 导入文件（Word .docx / .json）」→ 选这个 .docx，手机上的记录（含照片）就进电脑了；这个文件也可以用 WPS / Word 直接打开看。</p>
+        <p style="color:#666;">下面的「文档」那一行是可选的分组功能：把记录按项目归类、每条文档各自导出一个 Word。手机嫌麻烦可以完全不用它。</p>
 
         <p class="mh-t">③ 安卓手机（Chrome、Edge、华为 / 小米 / OPPO / vivo 浏览器）</p>
         <p>· 下载完成后通知栏会提示「已下载」；文件在「文件管理 → Download（下载）」文件夹里。</p>
@@ -414,8 +421,7 @@ function findDoc(id){ var f=loadDocs(); for(var i=0;i<f.length;i++) if(f[i].id==
 function createDocument(){
   var name=$('newDocName').value.trim(); var warn=$('docWarn');
   if(!name){ warn.textContent='先填文档名'; return; }
-  if(!currentCat){ warn.textContent='请先点上面的一个分类页，再建文档'; return; }
-  var f=loadDocs(); f.push({id:String(Date.now()), name:name, cat:currentCat}); persistDocs(f);
+  var f=loadDocs(); f.push({id:String(Date.now()), name:name, cat:currentCat||''}); persistDocs(f);
   $('newDocName').value=''; warn.textContent=''; renderDocsBar(); renderHistory();
 }
 /* ===== 导出：Word 文档（.docx） ===== */
@@ -488,7 +494,20 @@ function wCell(xml, o){
 function wImage(rid, cx, cy, id){
   return '<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+id+'" name="照片'+id+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+id+'" name="photo'+id+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
 }
-function buildDocx(doc, recs){
+function b64FromStr(s){
+  var u=new TextEncoder().encode(s), bin='', CH=0x8000;
+  for(var i=0;i<u.length;i+=CH) bin+=String.fromCharCode.apply(null, u.subarray(i,Math.min(u.length,i+CH)));
+  return btoa(bin);
+}
+function wHiddenBlock(b64){
+  var s='<<<MTR2'+b64+'MTR2>>>', CH=1500, xml='';
+  xml+='<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>'+wRun('【本文件末尾藏有记录数据，供本网站导入使用，请勿删除或改动以下内容】',{sz:12, color:'BFBFBF'})+'</w:p>';
+  for(var i=0;i<s.length;i+=CH){
+    xml+='<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:vanish/><w:color w:val="FFFFFF"/><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr><w:t xml:space="preserve">'+xmlEsc(s.slice(i,i+CH))+'</w:t></w:r></w:p>';
+  }
+  return xml;
+}
+function buildDocx(doc, recs, meta){
   var media=[], rels='', ridN=0, pid=0, body='';
   body += wPara((doc.name||'文档'), {b:true, sz:36, align:'center', after:80});
   body += wPara('分类：'+(catName(doc.cat||'')||'未分类')+'　｜　导出时间：'+nowStr()+'　｜　共 '+recs.length+' 条', {sz:18, color:'666666', align:'center', after:200});
@@ -526,6 +545,11 @@ function buildDocx(doc, recs){
     body += '<w:tbl>'+tblPr+grid+rows+'</w:tbl>';
     body += wPara('', {sz:10, after:100});
   }
+  // 机读数据（隐藏文字段落）：换设备后在本页「导入文件」里选这份 docx 即可读回记录
+  try{
+    var payload={v:2, type:(meta&&meta.type)||'document', name:doc.name||'', cat:doc.cat||'', exportedAt:nowStr(), records:recs};
+    body += wHiddenBlock(b64FromStr(JSON.stringify(payload)));
+  }catch(e){}
   var docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'+
     '<w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr></w:body></w:document>';
@@ -549,15 +573,54 @@ function buildDocx(doc, recs){
   for(var k=0;k<media.length;k++) files.push({name:media[k].name, data:media[k].data});
   return zipStore(files);
 }
-async function exportDoc(docId){
+function exportInfo(msg){ var el=$('expInfo'); if(el) el.textContent=msg||''; }
+function exportDoc(docId){
   var doc=findDoc(docId); if(!doc) return;
   var recs=loadHistory().filter(function(r){ return r.doc===docId; });
+  return downloadRecsDocx(doc, recs, {type:'document', cat:doc.cat||''}, (doc.name||'文档').replace(/[\\/:*?"<>|]/g,'_'));
+}
+async function exportRecordsDocx(){
+  var h=loadHistory();
+  var keys=[]; for(var k in checked){ if(checked[k]) keys.push(+k); }
+  keys=keys.filter(function(i){ return h[i]; }).sort(function(a,b){ return a-b; });
+  var recs, docObj=null;
+  if(keys.length){
+    recs=keys.map(function(i){ return h[i]; });
+    if(currentDoc) docObj=findDoc(currentDoc);
+  } else {
+    recs=h.filter(function(r){ if(currentCat && (r.cat||r.folder)!==currentCat) return false; if(currentDoc && r.doc!==currentDoc) return false; return true; });
+    if(currentDoc) docObj=findDoc(currentDoc);
+  }
+  if(!recs.length){ exportInfo('这一页没有可导出的记录'); setTimeout(function(){exportInfo('');},2500); return; }
+  var d=new Date(), p2=function(n){return (n<10?'0':'')+n;};
+  var stamp=''+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes());
+  var title, meta, fileBase, doc;
+  if(docObj){
+    title=docObj.name; meta={type:'document', cat:docObj.cat||''};
+    doc={name:title, cat:meta.cat};
+    fileBase=title+(keys.length?'_勾选'+keys.length+'条':'')+'_'+stamp;
+  } else {
+    var cn=currentCat?catName(currentCat):'';
+    title=cn?cn+' 校验记录':'校验记录';
+    meta={type:'records', cat:currentCat||''};
+    doc={name:title, cat:meta.cat};
+    fileBase=(cn?cn+'记录':'全部校验记录')+(keys.length?'_勾选'+keys.length+'条':'')+'_'+stamp;
+  }
+  fileBase=fileBase.replace(/[\\/:*?"<>|]/g,'_');
+  exportInfo('正在生成 Word…');
+  await downloadRecsDocx(doc, recs, meta, fileBase);
+  exportInfo('已导出 '+recs.length+' 条：'+fileBase+'.docx');
+  setTimeout(function(){ exportInfo(''); },8000);
+}
+async function downloadRecsDocx(doc, recs, meta, fileBase){
+  exportInfo('正在生成 Word…');
   for(var i=0;i<recs.length;i++){ var im=recs[i].images||[]; for(var j=0;j<im.length;j++){ if(!_dimCache[im[j]]) _dimCache[im[j]]=await _imgDim(im[j]); } }
-  var bytes=buildDocx(doc, recs);
+  var bytes=buildDocx(doc, recs, meta);
   var blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   var url=URL.createObjectURL(blob);
-  var a=document.createElement('a'); a.href=url; a.download=(doc.name||'文档').replace(/[\\/:*?"<>|]/g,'_')+'.docx'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  var a=document.createElement('a'); a.href=url; a.download=fileBase+'.docx'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+  exportInfo('');
 }
 function exportDocJson(docId){
   var doc=findDoc(docId); if(!doc) return;
@@ -598,7 +661,7 @@ function renderDocsBar(){
     html+='<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="exportDoc(\''+list[i].id+'\')">导出Word文档</button>';
     html+='<button class="ghost" style="padding:3px 8px;font-size:12px;background:#8a9199;" onclick="exportDocJson(\''+list[i].id+'\')">备份(.json)</button>';
   }
-  if(!list.length) html+='<span style="font-size:12px;color:#c00;">这台设备还没有文档：先在下面「新建文档」并把勾选记录移进去，这一行就会出现「导出Word文档」</span>';
+  if(!list.length) html+='<span style="font-size:12px;color:#8a9199;">这台设备还没有文档。不想建文档也行：直接用上面的「导出Word（勾选 / 全部）」，效果一样。</span>';
   html+='</div>';
   html+='<div class="docrow"><b>新建文档：</b><input id="newDocName" placeholder="文档名" style="width:180px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;">'+
         '<button class="ghost" onclick="createDocument()">新建</button><span class="warn" id="docWarn"></span></div>';
@@ -655,7 +718,10 @@ function regFormHTML(prefix){
 
 /* ===== 历史 ===== */
 function loadHistory(){ try{ return JSON.parse(localStorage.getItem('meter_history')||'[]'); }catch(e){ return []; } }
-function persist(h){ try{ localStorage.setItem('meter_history', JSON.stringify(h)); return true; }catch(e){ return false; } }
+function recKey(r){ if(r.id) return String(r.id); return 'h'+hashStr([r.kind||'',r.tag||'',r.sn||'',r.time||'',r.summary||''].join('|')); }
+function hashStr(s){ var h=5381; for(var i=0;i<s.length;i++) h=((h*33)^s.charCodeAt(i))>>>0; return h.toString(36)+'_'+s.length; }
+function ensureIds(h){ for(var i=0;i<h.length;i++){ if(h[i] && !h[i].id) h[i].id=recKey(h[i]); } }
+function persist(h){ ensureIds(h); try{ localStorage.setItem('meter_history', JSON.stringify(h)); return true; }catch(e){ return false; } }
 function nowStr(){ var d=new Date(); function p(n){return (n<10?'0':'')+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
 
 function resizeImage(file, cb){
@@ -680,7 +746,7 @@ function saveRecord(prefix){
   if(!tag&&!sn){ warnEl.textContent='位号和出厂编号至少要填一个'; return; }
   var kind=kindOf(prefix);
   var files=$(prefix+'photos').files;
-  var record={ kind:kind, tag:tag, sn:sn, medium:$(prefix+'medium').value.trim(), pressure:$(prefix+'pressure').value.trim(),
+  var record={ id:'r'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36), kind:kind, tag:tag, sn:sn, medium:$(prefix+'medium').value.trim(), pressure:$(prefix+'pressure').value.trim(),
     remark:$(prefix+'remark').value.trim(), summary:last[kind]||'', time:nowStr(), cat:$(prefix+'cat').value, doc:'', images:[] };
   var n = files.length>10?10:files.length;
   if (n===0){ finishSave(record, prefix); }
@@ -773,28 +839,104 @@ function addPhoto(i){
 function showImg(src){ $('overlayImg').src=src; $('overlay').style.display='flex'; }
 function clearHistory(){ if(confirm('确定清空全部历史记录？')){ try{localStorage.removeItem('meter_history');}catch(e){} renderHistory(); } }
 
-/* ===== 导入 ===== */
-function importData(inp){
-  var f=inp.files[0]; if(!f) return;
-  var fr=new FileReader();
-  fr.onload=function(e){
-    try{
-      var data=JSON.parse(e.target.result);
-      var records = data.records||[];
-      if (data.type==='document' && data.name){
-        var docs=loadDocs(), doc=null;
-        for (var i=0;i<docs.length;i++) if (docs[i].name===data.name) { doc=docs[i]; break; }
-        if (!doc){ doc={id:String(Date.now()), name:data.name, cat:currentCat||''}; docs.push(doc); persistDocs(docs); }
-        for (var j=0;j<records.length;j++) records[j].doc=doc.id; if(currentCat) for (var k=0;k<records.length;k++) records[k].cat=currentCat;
-      }
-      var h=loadHistory().concat(records);
-      persist(h);
-      if (data.categories && data.categories.length){ persistCats(loadCats().concat(data.categories)); }
-      renderCatSelects(); renderTabs(); renderDocsBar(); renderHistory();
-    }catch(err){ alert('导入失败：文件不是本工具导出的格式'); }
-  };
-  fr.readAsText(f,'utf-8');
+/* ===== 导入（.json / Word .docx） ===== */
+function catExists(id){ if(!id) return false; var f=loadCats(); for(var i=0;i<f.length;i++) if(f[i].id===id) return true; return false; }
+function unzipEntry(u8, nameWanted){
+  var dv=new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  var e=-1, lo=Math.max(0,u8.length-65558);
+  for(var i=u8.length-22;i>=lo;i--){ if(dv.getUint32(i,true)===0x06054b50){ e=i; break; } }
+  if(e<0) return Promise.resolve(null);
+  var n=dv.getUint16(e+10,true), p=dv.getUint32(e+16,true);
+  for(var k=0;k<n;k++){
+    if(p+46>u8.length || dv.getUint32(p,true)!==0x02014b50) break;
+    var method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    var nm=new TextDecoder('utf-8').decode(u8.subarray(p+46,p+46+nl));
+    p+=46+nl+el+cl;
+    if(nm!==nameWanted) continue;
+    var lnl=dv.getUint16(off+26,true), lel=dv.getUint16(off+28,true), start=off+30+lnl+lel;
+    var data=u8.subarray(start,start+csize);
+    if(method===0) return Promise.resolve(data);
+    if(method===8){
+      if(typeof DecompressionStream==='undefined') return Promise.reject(new Error('NO_INFLATE'));
+      var ds=new DecompressionStream('deflate-raw');
+      return new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer().then(function(b){ return new Uint8Array(b); });
+    }
+    return Promise.reject(new Error('ZIP_METHOD'));
+  }
+  return Promise.resolve(null);
 }
+function parseDocxData(buf){
+  var u8=new Uint8Array(buf);
+  return unzipEntry(u8,'word/document.xml').then(function(dx){
+    if(!dx) throw new Error('NOT_DOCX');
+    var xml=new TextDecoder('utf-8').decode(dx), re=/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g, m, all='';
+    while((m=re.exec(xml))) all+=m[1];
+    all=all.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+    var a=all.indexOf('<<<MTR2');
+    if(a<0) return null;
+    a+=7; // '<<<MTR2' 共 7 个字符
+    var b=all.indexOf('MTR2>>>',a);
+    if(b<0) return null;
+    var b64=all.slice(a,b).replace(/[^A-Za-z0-9+/=]/g,'');
+    if(!b64) return null;
+    var bin=atob(b64), bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  });
+}
+function applyImport(data){
+  if(!data || typeof data!=='object') throw new Error('BAD');
+  var records=(data.records||[]).slice();
+  var h=loadHistory();
+  if (data.type==='document' && data.name){
+    var docs=loadDocs(), doc=null;
+    for (var i=0;i<docs.length;i++) if (docs[i].name===data.name) { doc=docs[i]; break; }
+    if (!doc){ doc={id:String(Date.now()), name:data.name, cat:currentCat||''}; docs.push(doc); persistDocs(docs); }
+    for (var j=0;j<records.length;j++){ records[j].doc=doc.id; if(currentCat) records[j].cat=currentCat; }
+  } else {
+    for (var t=0;t<records.length;t++){ if(!records[t].cat || !catExists(records[t].cat)) records[t].cat=currentCat||''; records[t].doc=''; }
+  }
+  if (data.categories && data.categories.length){
+    var cats=loadCats(), have={}; for (var c=0;c<cats.length;c++) have[cats[c].id]=1;
+    for (var d=0;d<data.categories.length;d++) if(data.categories[d] && !have[data.categories[d].id]){ cats.push(data.categories[d]); have[data.categories[d].id]=1; }
+    persistCats(cats);
+  }
+  var idx={}, added=0, upd=0;
+  for (var a=0;a<h.length;a++) idx[recKey(h[a])]=a;
+  for (var b=0;b<records.length;b++){
+    var r=records[b]; if(!r || typeof r!=='object') continue;
+    var k=recKey(r);
+    if(k in idx){ var ex=h[idx[k]]; if((r.time||'')>(ex.time||'')){ h[idx[k]]=r; upd++; } else if(r.doc && !ex.doc){ ex.doc=r.doc; upd++; } }
+    else { h.push(r); idx[k]=h.length-1; added++; }
+  }
+  persist(h);
+  return {added:added, upd:upd};
+}
+function importData(inp){
+  var f=inp.files && inp.files[0]; if(!f) return;
+  var isDocx=/\.docx$/i.test(f.name) || (f.type||'').indexOf('wordprocessingml')>=0;
+  var fr=new FileReader();
+  function done(data){
+    try{ var res=applyImport(data); renderCatSelects(); renderTabs(); renderDocsBar(); renderHistory(); moveInfoShow('已导入：新增 '+res.added+' 条'+(res.upd?'，更新 '+res.upd+' 条':'')); }
+    catch(err){ alert('导入失败：文件不是本工具导出的格式'); }
+  }
+  if(isDocx){
+    fr.onload=function(e){
+      parseDocxData(e.target.result).then(function(data){
+        if(!data || !data.records){ alert('这个 Word 里没有可导入的记录数据：它不是本网站导出的文档，或者末尾的数据段被删掉了。'); return; }
+        done(data);
+      }).catch(function(err){
+        if(err && err.message==='NO_INFLATE') alert('当前浏览器不支持读取压缩过的 Word 文件，请用 Chrome 或 Edge 打开本页再导入。');
+        else alert('读取 Word 失败：文件可能已损坏，或不是本网站导出的文档。');
+      });
+    };
+    fr.readAsArrayBuffer(f);
+  } else {
+    fr.onload=function(e){ try{ done(JSON.parse(e.target.result)); }catch(err){ alert('导入失败：文件不是本工具导出的格式'); } };
+    fr.readAsText(f,'utf-8');
+  }
+  try{ inp.value=''; }catch(e){}
+}
+function moveInfoShow(msg){ var el=$('moveInfo'); if(!el) return; el.textContent=msg; clearTimeout(moveInfoShow._t); moveInfoShow._t=setTimeout(function(){ el.textContent=''; },6000); }
 
 function recalc(){ calcFloatLevel(); calcFloatInterface(); calcWater(); calcOrifice(); calcTankWater(); }
 document.addEventListener('input', recalc);
