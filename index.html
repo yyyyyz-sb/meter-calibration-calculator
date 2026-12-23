@@ -201,6 +201,35 @@
     <div class="reg" id="reg_o"></div>
   </div>
 
+  <!-- ============ 筒体灌水量 ============ -->
+  <div class="toolhead">筒体灌水量</div>
+  <div class="card first">
+    <h2>① 灌水量计算</h2>
+    <div class="grid">
+      <div class="field"><label>筒体/管道内径 D（mm）</label><input id="twD" type="number" value="91" step="any"></div>
+      <div class="field"><label>浮子外径 d（mm，无浮子填 0）</label><input id="twd" type="number" value="32" step="any"></div>
+      <div class="field"><label>灌水高度 H（mm）</label><input id="twH" type="number" value="100" step="any"></div>
+      <div class="field"><label>液体密度 ρ（g/cm³，选填，水=1）</label><input id="twrho" type="number" value="1" step="any"></div>
+    </div>
+    <div class="result">
+      <div class="rl">环形截面积 A = <span class="big" id="tw_A"></span></div>
+      <div class="rl">用水量体积 = <span class="big" id="tw_mL"></span></div>
+      <div class="rl">用水量体积 = <span id="tw_L"></span></div>
+      <div class="rl">液体质量 = <span class="big ok" id="tw_g"></span></div>
+      <div class="rl">液体质量 = <span id="tw_kg"></span></div>
+      <div class="rl" style="color:#57606a;">每 100 mm 高度水量 = <span id="tw_per100"></span></div>
+    </div>
+    <div class="btn-row"><button class="act" onclick="calcTankWater()">计算</button></div>
+    <div class="formula">公式：环形截面积 A = π/4·(D²−d²)；用水量体积 V = A·H（mm³，÷1000 = mL，÷1000000 = L）；液体质量 m = V·ρ（ρ 按 g/cm³，水取 1）。密封浮子才按外径计，无浮子填 0。</div>
+    <div class="reg" id="reg_tw"></div>
+  </div>
+
+  <div class="card">
+    <h2>② 常用速查（密封浮子、水 ρ=1）</h2>
+    <table><thead><tr><th>筒体内径 × 浮子外径（mm）</th><th>每 100 mm 高度水量 mL</th><th>例：99.57 mm 高度 mL</th><th></th></tr></thead><tbody id="tw_quick"></tbody></table>
+    <div class="note">点“填入”把该组合的 D、d 填进上面的计算。</div>
+  </div>
+
   <!-- ============ 历史记录 ============ -->
   <div class="toolhead">历史记录</div>
   <div class="card first">
@@ -294,6 +323,26 @@ function calcOrifice(){
     summary='d'+num('od')+'/D'+num('oD')+'/Δp'+num('odp')+$('odpunit').value+' → '+fmt(qv_h,2)+'m³/h'; }
   last['孔板']=summary;
 }
+function calcTankWater(){
+  var D=num('twD'), d=num('twd'), H=num('twH');
+  var rho=('' === $('twrho').value.trim()) ? 1 : num('twrho');
+  var A=Math.PI/4*(D*D-d*d), mL=A*H/1000, L=A*H/1000000, g=mL*rho, kg=g/1000;
+  $('tw_A').textContent=fmt(A,2)+" mm²";
+  $('tw_mL').textContent=fmt(mL,2)+" mL";
+  $('tw_L').textContent=fmt(L,4)+" L（≈ "+fmt(mL,1)+" 立方厘米）";
+  $('tw_g').textContent=fmt(g,2)+" g";
+  $('tw_kg').textContent=fmt(kg,4)+" kg";
+  $('tw_per100').textContent=fmt(A*100/1000,2)+" mL";
+  last['灌水量']='D'+D+'×d'+d+' / H'+H+'mm / ρ'+rho+' → '+fmt(mL,2)+' mL ≈ '+fmt(L,4)+' L / '+fmt(kg,4)+' kg';
+}
+function renderTankQuick(){
+  var combos=[[80,32],[91,32],[82,32],[92,32]], rows='';
+  for (var i=0;i<combos.length;i++){ var D=combos[i][0], d=combos[i][1], A=Math.PI/4*(D*D-d*d);
+    rows+='<tr><td>'+D+' × '+d+'</td><td>'+fmt(A*100/1000,2)+'</td><td>'+fmt(A*99.57/1000,2)+'</td>'+
+      '<td><button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="fillTankQuick('+D+','+d+')">填入</button></td></tr>'; }
+  $('tw_quick').innerHTML=rows;
+}
+function fillTankQuick(D,d){ $('twD').value=D; $('twd').value=d; recalc(); }
 
 /* ===== 分类 ===== */
 function loadCats(){ try{ return JSON.parse(localStorage.getItem('meter_cats')||'[]'); }catch(e){ return []; } }
@@ -305,7 +354,7 @@ function catOptions(){
 }
 function renderCatSelects(){
   var opts=catOptions();
-  ['flcat','ficat','wcat','ocat'].forEach(function(id){ if($(id)) $(id).innerHTML=opts; });
+  ['flcat','ficat','wcat','ocat','twcat'].forEach(function(id){ if($(id)) $(id).innerHTML=opts; });
 }
 function createCategory(){
   var name=$('newCatName').value.trim(); if(!name) return;
@@ -448,6 +497,7 @@ function kindOf(prefix){
   if (prefix==='fl') return '液位';
   if (prefix==='fi') return '界面';
   if (prefix==='w') return document.querySelector('input[name=wmode]:checked').value==='interface' ? '水校-界面' : '水校-液位';
+  if (prefix==='tw') return '灌水量';
   return '孔板';
 }
 function saveRecord(prefix){
@@ -572,14 +622,15 @@ function importData(inp){
   fr.readAsText(f,'utf-8');
 }
 
-function recalc(){ calcFloatLevel(); calcFloatInterface(); calcWater(); calcOrifice(); }
+function recalc(){ calcFloatLevel(); calcFloatInterface(); calcWater(); calcOrifice(); calcTankWater(); }
 document.addEventListener('input', recalc);
 document.addEventListener('change', recalc);
 
-['fl','fi','w','o'].forEach(function(p){ var el=$('reg_'+p); if(el) el.innerHTML=regFormHTML(p); });
+['fl','fi','w','o','tw'].forEach(function(p){ var el=$('reg_'+p); if(el) el.innerHTML=regFormHTML(p); });
 renderCatSelects();
 renderTabs();
 renderDocsBar();
+renderTankQuick();
 recalc();
 renderHistory();
 </script>
