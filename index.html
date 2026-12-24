@@ -262,10 +262,16 @@
       <span class="obadge">流量单位：kg/h</span>
     </div>
     <div class="seg">
-      <label><input type="radio" name="omode" value="design" checked onchange="syncOrificeUI();scheduleRecalc();"> 设计模式：求 20℃ 孔径 d₂₀</label>
-      <label><input type="radio" name="omode" value="verify" onchange="syncOrificeUI();scheduleRecalc();"> 校核模式：已知 20℃ 孔径 d₂₀</label>
+      <label><input type="radio" name="omode" value="design" checked onchange="syncOrificeUI();scheduleRecalc();"> 设计模式：由流量反算孔径</label>
+      <label><input type="radio" name="omode" value="verify" onchange="syncOrificeUI();scheduleRecalc();"> 校核模式：已知孔径校核差压</label>
     </div>
     <div class="grid">
+      <div class="field"><label>尺寸基准（D 与校核孔径）</label>
+        <select id="oBasis" data-prev="20" onchange="onBasisChange()">
+          <option value="20" selected>20℃ 基准（标准换算）</option>
+          <option value="work">工作温度 T 基准（热态实测）</option>
+        </select>
+      </div>
       <div class="field"><label>介质状态（必填）</label>
         <select id="ostate" onchange="syncOrificeUI();scheduleRecalc();">
           <option value="液体" selected>液体</option>
@@ -273,7 +279,7 @@
           <option value="蒸汽">蒸汽</option>
         </select>
       </div>
-      <div class="field"><label>管道内径 D（mm，必填，20℃）</label><input id="oD" type="number" value="77.92" step="any"></div>
+      <div class="field"><label id="oDLabel">管道内径 D（mm，必填，20℃）</label><input id="oD" type="number" value="77.92" step="any"></div>
       <div class="field"><label>操作压力 P（MPa.G，必填）</label><input id="oP" type="number" value="0.5" step="any"></div>
       <div class="field"><label>操作温度 T（℃，必填）</label><input id="oT" type="number" value="40" step="any"></div>
       <div class="field"><label>最大流量 Qmax（kg/h，必填）</label><input id="oQmax" type="number" value="18576" step="any"></div>
@@ -284,7 +290,7 @@
       <div class="field"><label>允许压力损失（kPa，必填）</label><input id="oLoss" type="number" value="20" step="any"></div>
       <div class="field o-gas" style="display:none;"><label>等熵指数 κ（气体/蒸汽必填）</label><input id="oKappa" type="number" value="1.4" step="any"></div>
       <div class="field o-gas" style="display:none;"><label>压缩系数 Z（气体/蒸汽必填）</label><input id="oZ" type="number" value="0.997" step="any"></div>
-      <div class="field"><label>20℃孔径 d₂₀（mm，校核模式输入）</label><input id="od20" type="number" value="" step="any" disabled></div>
+      <div class="field"><label id="oBoreLabel">20℃孔径 d₂₀（mm，校核模式输入）</label><input id="obore" type="number" value="" step="any" disabled></div>
     </div>
 
     <details open>
@@ -310,6 +316,7 @@
       <div id="o_err" class="oerr" style="display:none;"></div>
       <div class="out-grid">
         <div class="out-item"><b>20℃孔径 d₂₀（mm）</b><span id="o_d20_out">—</span></div>
+        <div class="out-item"><b>工作温度孔径 d_t（mm）</b><span id="o_dwork_out">—</span></div>
         <div class="out-item"><b>孔径比 β = d/D</b><span id="o_beta">—</span></div>
         <div class="out-item"><b>可膨胀系数 ε</b><span id="o_eps">—</span></div>
         <div class="out-item"><b>流出系数 C</b><span id="o_C">—</span></div>
@@ -328,7 +335,7 @@
     <div class="formula">
       固定：GB/T 2624-2006、法兰取压标准孔板、法兰取压、kg/h。<br>
       质量流量 qₘ = C/√(1−β⁴)·ε·(π/4)d²·√(2ρΔp)。流出系数 C 按 Reader-Harris/Gallagher(1998) 法兰取压公式计算，设计时用 Qnor（未填则用 QFS）的雷诺数迭代；ε 液体取 1，气体/蒸汽按标准公式 ε=1−(0.351+0.256β⁴+0.93β⁸)[1−(p₂/p₁)^(1/κ)]，要求 p₂/p₁≥0.75。<br>
-      20℃孔径与工作孔径换算：d = d₂₀[1+α板(T−20)]（孔板按 316SS，α=16.5×10⁻⁶/℃）；管道内径 D 按所选管材线胀系数换算。设计模式输出 d₂₀；校核模式才把 d₂₀ 当输入。<br>
+      尺寸换算：工作温度孔径 d_t = d₂₀[1+α板(T−20)]（孔板按 316SS，α=16.5×10⁻⁶/℃），管道工作内径 D_t = D₂₀[1+α管(T−20)]。尺寸基准可选“20℃基准”或“工作温度 T 基准”：校核模式可直接输入 d₂₀ 或 d_t；设计模式同时输出 d₂₀ 与 d_t。<br>
       满刻度压力损失 Δϖ/Δp = [√(1−β⁴(1−C²))−Cβ²] / [√(1−β⁴(1−C²))+Cβ²]；不确定度按标准 C、ε 不确定度并合 d 0.1%、D 0.5% 估算，仅供参考，以实流标定为准。
     </div>
     <div class="reg" id="reg_o"></div>
@@ -479,14 +486,41 @@ function calcWater(){
   last['水校-液位']=sum; last['水校-界面']=sum;
 }
 function oMode(){ var r=document.querySelector('input[name=omode]:checked'); return r?r.value:'design'; }
+function oBasis(){ var el=$('oBasis'); return el && el.value==='work' ? 'work' : '20'; }
 function oRead(id){ var el=$(id); if(!el) return NaN; var s=String(el.value==null?'':el.value).trim(); if(s==='') return NaN; var v=parseFloat(s); return isFinite(v)?v:NaN; }
 function syncOrificeUI(){
   var gas = $('ostate') && $('ostate').value!=='液体';
   var els=document.querySelectorAll('.o-gas');
   for(var i=0;i<els.length;i++) els[i].style.display = gas?'block':'none';
-  var verify = oMode()==='verify';
-  var d20=$('od20');
-  if(d20){ d20.disabled=!verify; d20.placeholder = verify?'填 20℃ 孔径':'设计模式自动求出'; }
+  var verify = oMode()==='verify', basis=oBasis();
+  var bore=$('obore'), bl=$('oBoreLabel');
+  var nm = basis==='work' ? '工作温度孔径 d_t' : '20℃孔径 d₂₀';
+  if(bore){
+    bore.disabled=!verify;
+    bore.placeholder = verify ? (basis==='work'?'填工作温度 T 下孔径':'填 20℃ 孔径') : '设计模式自动求出';
+  }
+  if(bl) bl.textContent = nm + (verify?'（mm，校核输入）':'（mm，设计输出）');
+  var dl=$('oDLabel');
+  if(dl) dl.textContent = basis==='work' ? '管道内径 D（mm，必填，工作温度 T）' : '管道内径 D（mm，必填，20℃）';
+}
+function onBasisChange(){
+  var el=$('oBasis'); if(!el) return;
+  var nb=el.value==='work'?'work':'20', ob=el.dataset.prev||'20';
+  if(nb!==ob){
+    var T=oRead('oT');
+    if(isFinite(T)){
+      var fPipe=1+((parseFloat($('oMat').value)||11.7)*1e-6)*(T-20);
+      var fPlate=1+16.5e-6*(T-20);
+      var dv=oRead('oD');
+      if(isFinite(dv)&&dv>0&&fPipe>0) $('oD').value=fmt(dv*(nb==='work'?fPipe:1/fPipe),4);
+      if(oMode()==='verify'){
+        var bv=oRead('obore');
+        if(isFinite(bv)&&bv>0&&fPlate>0) $('obore').value=fmt(bv*(nb==='work'?fPlate:1/fPlate),4);
+      }
+    }
+  }
+  el.dataset.prev=nb;
+  syncOrificeUI(); scheduleRecalc();
 }
 function orificeC(Dmm,beta,Re){
   var A=Math.pow(19000*beta/Re,0.8), L1=L2=25.4/Dmm, M2=2*L2/(1-beta);
@@ -507,22 +541,22 @@ function orificeEps(beta,dpKpa,PmpaG,k){
   return {ok:true,tau:tau,eps:eps};
 }
 function oClear(msg){
-  var ids=['o_d20_out','o_beta','o_eps','o_C','o_Re','o_vmax','o_unc','o_ploss','o_dp_qmax','o_dp_qnor','o_dp_qmin'];
+  var ids=['o_d20_out','o_dwork_out','o_beta','o_eps','o_C','o_Re','o_vmax','o_unc','o_ploss','o_dp_qmax','o_dp_qnor','o_dp_qmin'];
   for(var i=0;i<ids.length;i++){ if($(ids[i])) $(ids[i]).textContent='—'; }
   if($('o_check')) $('o_check').textContent='—';
   if($('o_warn')){ $('o_warn').style.display='none'; $('o_warn').textContent=''; }
   var e=$('o_err'); if(e){ e.style.display=msg?'block':'none'; e.textContent=msg||''; }
   last['孔板']='';
-  if(oMode()==='design' && $('od20')) $('od20').value='';
+  if(oMode()==='design' && $('obore')) $('obore').value='';
 }
 function oShowErr(msg){ oClear(msg); }
 function calcOrifice(){
   syncOrificeUI();
   if(!$('oQFS')) return;
-  var state=$('ostate').value, mode=oMode();
-  var D20=oRead('oD'), P=oRead('oP'), T=oRead('oT'), Qmax=oRead('oQmax'), QFS=oRead('oQFS');
+  var state=$('ostate').value, mode=oMode(), basis=oBasis();
+  var Dsel=oRead('oD'), P=oRead('oP'), T=oRead('oT'), Qmax=oRead('oQmax'), QFS=oRead('oQFS');
   var dpMax=oRead('oDPmax'), rho=oRead('oRho'), mu=oRead('oMu'), allowLoss=oRead('oLoss');
-  if(!(D20>0)||isNaN(P)||isNaN(T)||!(Qmax>0)||!(QFS>0)||!(dpMax>0)||!(rho>0)||!(mu>0)||!(allowLoss>0)){
+  if(!(Dsel>0)||isNaN(P)||isNaN(T)||!(Qmax>0)||!(QFS>0)||!(dpMax>0)||!(rho>0)||!(mu>0)||!(allowLoss>0)){
     return oShowErr('请填完必填项：D、P、T、Qmax、QFS、差压上限、ρ、μ、允许压力损失（均为正数；P 可为表压 0）。');
   }
   if(P+0.101325<=0) return oShowErr('操作压力 P 换算后的绝对压力≤0，请检查 MPa.G 数值。');
@@ -537,17 +571,19 @@ function calcOrifice(){
   var Qmin=(isFinite(qminRaw)&&qminRaw>0)?qminRaw:0;
   var plateA=16.5e-6;
   var pipeA=(parseFloat($('oMat').value)||11.7)*1e-6;
-  var Dwork=D20*(1+pipeA*(T-20));
+  var expPipe=1+pipeA*(T-20), expPlate=1+plateA*(T-20);
+  if(!(expPipe>0)||!(expPlate>0)) return oShowErr('温度换算系数无效，请检查操作温度 T。');
+  var Dwork=basis==='work'?Dsel:Dsel*expPipe;
+  var D20=basis==='work'?Dsel/expPipe:Dsel;
   if(!(Dwork>0)) return oShowErr('温度换算后的管道内径无效。');
   var d20=0, beta=0, eps=1, C=0, ReMax=0, dpFS=dpMax;
   var Qref=(Qnor>0)?Qnor:QFS;
   var warn=[];
 
   if(mode==='design'){
-    d20=0.55*D20;
+    var dw=0.55*Dwork;
     var okDesign=false;
     for(var it=0; it<120; it++){
-      var dw=d20*(1+plateA*(T-20));
       var bt=dw/Dwork;
       if(!(bt>0.02)||!(bt<0.95)) break;
       var ReRef=4*(Qref/3600)/(Math.PI*(Dwork/1000)*(mu/1000));
@@ -560,27 +596,32 @@ function calcOrifice(){
       }
       var denom=c*ep*(Math.PI/4)*Math.sqrt(2*rho*dpMax*1000);
       if(!(denom>0)) break;
-      var dwNew=Math.sqrt((QFS/3600)*Math.sqrt(1-Math.pow(bt,4))/denom);
-      var d20New=dwNew*1000/(1+plateA*(T-20));
-      if(!isFinite(d20New)||!(d20New>0)) break;
-      if(Math.abs(d20New-d20)<1e-9){ d20=d20New; okDesign=true; break; }
-      d20=d20New;
+      var dwNew=Math.sqrt((QFS/3600)*Math.sqrt(1-Math.pow(bt,4))/denom)*1000;
+      if(!isFinite(dwNew)||!(dwNew>0)) break;
+      if(Math.abs(dwNew-dw)<1e-9){ dw=dwNew; okDesign=true; break; }
+      dw=dwNew;
       if(it===119) okDesign=true;
     }
-    if(!okDesign && !(d20>0)) return oShowErr('设计迭代失败：请检查 QFS、差压上限、密度等输入是否合理。');
-    var dwf=d20*(1+plateA*(T-20));
-    beta=dwf/Dwork;
+    if(!okDesign) return oShowErr('设计迭代失败：请检查 QFS、差压上限、密度等输入是否合理。');
+    d20=dw/expPlate;
+    beta=dw/Dwork;
     if(!(beta>0.02)||beta>=1) return oShowErr('计算得到的孔径超出管道内径，请检查流量/差压/密度。');
     var ReRef2=4*(Qref/3600)/(Math.PI*(Dwork/1000)*(mu/1000));
     C=orificeC(Dwork,beta,ReRef2);
     if(state==='液体') eps=1;
     else { var eg2=orificeEps(beta,dpMax,P,k); if(!eg2.ok) return oShowErr(eg2.msg); eps=eg2.eps; }
   } else {
-    d20=oRead('od20');
-    if(!(d20>0)) return oShowErr('校核模式必须填写 20℃孔径 d₂₀（mm）。');
-    var dwv=d20*(1+plateA*(T-20));
+    var bin=oRead('obore');
+    var dwv=0;
+    if(basis==='work'){
+      if(!(bin>0)) return oShowErr('校核模式必须填写工作温度孔径 d_t（mm）。');
+      dwv=bin; d20=dwv/expPlate;
+    } else {
+      if(!(bin>0)) return oShowErr('校核模式必须填写 20℃孔径 d₂₀（mm）。');
+      d20=bin; dwv=d20*expPlate;
+    }
     beta=dwv/Dwork;
-    if(!(beta>0.02)||!(beta<0.95)) return oShowErr('校核模式：d₂₀/D 得到的 β='+fmt(beta,4)+' 不合法（需 0.02<β<0.95）。');
+    if(!(beta>0.02)||!(beta<0.95)) return oShowErr('校核模式：孔径/D 得到的 β='+fmt(beta,4)+' 不合法（需 0.02<β<0.95）。');
     var ReRefV=4*(Qref/3600)/(Math.PI*(Dwork/1000)*(mu/1000));
     C=orificeC(Dwork,beta,ReRefV);
     var dwork_m=dwv/1000;
@@ -604,7 +645,7 @@ function calcOrifice(){
       dpFS=Math.pow((QFS/3600)*Math.sqrt(1-Math.pow(beta,4))/(C*A0l),2)/(2*rho)/1000;
     }
   }
-  var dwWork=d20*(1+plateA*(T-20));
+  var dwWork=d20*expPlate;
   var dworkM=dwWork/1000;
   ReMax=4*(QFS/3600)/(Math.PI*(Dwork/1000)*(mu/1000));
   var vmax=(Qmax/rho/3600)/(Math.PI*(Dwork/1000)*(Dwork/1000)/4);
@@ -643,12 +684,13 @@ function calcOrifice(){
   if(isFinite(odRaw)&&odRaw>0&&D20>=odRaw) warn.push('管道内径 D 应小于外径 OD');
 
   if(mode==='design'){
-    $('od20').value=fmt(d20,3);
+    $('obore').value=fmt(basis==='work'?dwWork:d20,3);
     $('o_check').textContent='设计完成（QFS 对应差压 = Δp上限）';
   } else {
     $('o_check').textContent='所需ΔpFS '+fmt(dpFS,2)+' / 上限 '+fmt(dpMax,2)+' kPa · '+(dpFS<=dpMax*1.000001?'合格':'超限');
   }
   $('o_d20_out').textContent=fmt(d20,3)+' mm';
+  $('o_dwork_out').textContent=fmt(dwWork,3)+' mm';
   $('o_beta').textContent=fmt(beta,6);
   $('o_eps').textContent=fmt(eps,4);
   $('o_C').textContent=fmt(C,6);
@@ -664,7 +706,8 @@ function calcOrifice(){
   if(wn){ if(warn.length){ wn.style.display='block'; wn.textContent=warn.join('；')+'。'; } else { wn.style.display='none'; wn.textContent=''; } }
   var fluid=($('oFluid')&&$('oFluid').value.trim())||'';
   var st=(mode==='design'?'设计':'校核');
-  last['孔板']='GB/T 2624-2006｜'+st+'｜'+state+(fluid?' '+fluid:'')+'｜D'+fmt(D20,2)+'/P'+fmt(P,3)+'MPa.G/T'+fmt(T,1)+'℃｜QFS'+fmt(QFS,1)+'kg/h/Δp上限'+fmt(dpMax,2)+'kPa｜Qmax'+fmt(Qmax,1)+'kg/h → d20 '+fmt(d20,3)+'mm，β '+fmt(beta,6)+'，ε '+fmt(eps,4)+'，C '+fmt(C,6)+'，Re '+Math.round(ReMax)+'，满刻度压损 '+fmt(ploss,3)+'kPa'+(state!=='液体'?'，κ='+fmt(k,3)+'/Z='+fmt(Z,4):'');
+  var basisTxt=(basis==='work'?'工作温度基准':'20℃基准');
+  last['孔板']='GB/T 2624-2006｜'+st+'｜'+basisTxt+'｜'+state+(fluid?' '+fluid:'')+'｜D'+fmt(Dsel,2)+(basis==='work'?'@T':'@20℃')+'/P'+fmt(P,3)+'MPa.G/T'+fmt(T,1)+'℃｜QFS'+fmt(QFS,1)+'kg/h/Δp上限'+fmt(dpMax,2)+'kPa｜Qmax'+fmt(Qmax,1)+'kg/h → d20 '+fmt(d20,3)+'mm / d_t '+fmt(dwWork,3)+'mm，β '+fmt(beta,6)+'，ε '+fmt(eps,4)+'，C '+fmt(C,6)+'，Re '+Math.round(ReMax)+'，满刻度压损 '+fmt(ploss,3)+'kPa'+(state!=='液体'?'，κ='+fmt(k,3)+'/Z='+fmt(Z,4):'');
 }
 function calcTankWater(){
   var D=num('twD'), d=num('twd'), H=num('twH');
