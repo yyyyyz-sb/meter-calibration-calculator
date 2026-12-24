@@ -318,7 +318,7 @@
         <table class="mtab">
           <thead><tr><th>项目</th><th>填什么 / 小白注意</th></tr></thead>
           <tbody>
-            <tr><td><b>尺寸基准</b></td><td>不是只能选 20℃。默认 <b>20℃基准</b>（标准换算）；手里量的是热态尺寸选 <b>工作温度 T 基准</b>；图纸/证书标的是别的温度（如 25℃、50℃）选 <b>自定义基准温度 Tb</b>，再填那个温度。切换基准时，D 和孔径会自动换算，保持同一根管子、同一块孔板。本说明书下面都以 20℃ 为例。</td></tr>
+            <tr><td><b>尺寸基准</b></td><td>不是只能选 20℃。默认 <b>20℃基准</b>（标准换算）；手里量的是热态尺寸选 <b>工作温度 T 基准</b>；图纸/证书标的是别的温度（如 25℃、50℃）选 <b>自定义基准温度 Tb</b>。<b>选“自定义基准温度 Tb”后，旁边灰色的“自定义基准温度 Tb（℃）”输入框会解锁并自动跳到这一格</b>，在那里填证书/图纸标注的温度；没选“自定义”时这个框是灰色锁住的，不用管。切换基准时，D 和孔径会自动换算，保持同一根管子、同一块孔板。本说明书下面都以 20℃ 为例。</td></tr>
             <tr><td><b>计算标准 / 取压方式</b></td><td>按图纸或规格书选。默认 GB/T 2624-2006、法兰取压。可选 ISO 5167-2:2003/2022、ASME MFC-3M-2004；取压可选法兰、角接、D-D/2。不同标准/取压方式会改 C、ε 公式和适用边界（见“公式与适用范围”），不是只换名字。</td></tr>
             <tr><td><b>介质状态</b></td><td>液体 / 气体 / 蒸汽。选气体或蒸汽时，会多出 <b>κ</b> 和 <b>Z</b> 两格；按公式算 ε 时 κ 必填（κ&gt;1），Z 只记录可留空。</td></tr>
             <tr><td><b>管道内径 D</b></td><td>填<b>所选基准温度下的管道内径</b>，不是外径，单位 mm。以 20℃ 为例：填图纸/常温下的内径；基准改成工作温度或自定义 Tb，就填对应温度下的内径。</td></tr>
@@ -419,7 +419,7 @@
           <option value="custom">自定义基准温度 Tb</option>
         </select>
       </div>
-      <div class="field" id="oBasisTempWrap" style="display:none;"><label>自定义基准温度 Tb（℃，必填）</label><input id="oBasisT" type="number" value="25" step="any" oninput="onBasisTempInput()"></div>
+      <div class="field" id="oBasisTempWrap"><label id="oBasisTLabel">自定义基准温度 Tb（℃；先在左边选“自定义”）</label><input id="oBasisT" type="number" value="25" step="any" disabled oninput="onBasisTempInput()"></div>
       <div class="field"><label>计算标准</label>
         <select id="oStandard" onchange="syncOrificeUI();scheduleRecalc();">
           <option value="gb2624" selected>GB/T 2624-2006</option>
@@ -808,7 +808,9 @@ function syncOrificeUI(){
   for(var i=0;i<els.length;i++) els[i].style.display = gas?'block':'none';
   var mode=oMode(), verify=mode==='verify', flow=mode==='flow', needBore=mode!=='design', basis=oBasis();
   var Tb=oBasisTemp(basis), bt=isFinite(Tb)?fmt(Tb,1)+'℃':'自定义Tb';
-  var warm=$('oBasisTempWrap'); if(warm) warm.style.display=(basis==='custom')?'block':'none';
+  var warm=$('oBasisTempWrap'); if(warm){ warm.style.display='block'; warm.style.opacity=(basis==='custom')?'1':'0.62'; }
+  var tbEl=$('oBasisT'); if(tbEl) tbEl.disabled=(basis!=='custom');
+  var tbLabel=$('oBasisTLabel'); if(tbLabel) tbLabel.textContent=(basis==='custom')?'自定义基准温度 Tb（℃，现在填这里）':'自定义基准温度 Tb（℃；先在左边选“自定义”）';
   var bore=$('obore'), bl=$('oBoreLabel');
   var nm = basis==='work' ? '工作温度孔径 d_t' : (basis==='custom' ? '基准孔径 d_b（'+bt+'）' : '20℃孔径 d₂₀');
   if(bore){
@@ -881,7 +883,9 @@ function onBasisChange(){
   var curTb=oRead('oBasisT');
   if(nb==='custom' && isFinite(curTb)){ el.dataset.prevTb=String(curTb); if(TbEl) TbEl.dataset.prev=String(curTb); }
   el.dataset.prev=nb;
-  syncOrificeUI(); scheduleRecalc();
+  syncOrificeUI();
+  if(nb==='custom' && TbEl && typeof TbEl.focus==='function'){ try{ TbEl.focus(); if(typeof TbEl.select==='function') TbEl.select(); }catch(e){} }
+  scheduleRecalc();
 }
 function onBasisTempInput(){
   var el=$('oBasisT'); if(!el) return;
