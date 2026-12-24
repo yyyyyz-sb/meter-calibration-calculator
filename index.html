@@ -364,7 +364,7 @@
         <ol>
           <li>先选模式：算孔径选“设计模式”，验现有孔板选“校核模式”，有孔径和现场差压想算流量选“反算流量”。</li>
           <li>核对顶部的计算标准、取压方式、流量单位是否和图纸/规格书/变送器一致；默认是 GB/T 2624-2006、法兰取压、kg/h。</li>
-          <li>选尺寸基准并填对应温度下的 D 和孔径：默认 20℃ 就填 20℃ 尺寸；热态实测选工作温度；其他温度选自定义 Tb。说明书例子直接用默认 20℃。</li>
+          <li>选尺寸基准并填对应温度下的 D 和孔径：默认 20℃ 就填 20℃ 尺寸；热态实测选工作温度；其他温度选自定义 Tb 后在右侧 Tb 框填温度。D 永远可以直接改数字；孔径框在设计模式是灰色自动算出的结果，想自己填任意孔径就切“校核模式”或“反算流量”。说明书例子直接用默认 20℃。</li>
           <li>按第 2 节把其余必填项改成你的工况；气体/蒸汽按公式算 ε 时补填 κ；校核和反算模式填孔径；反算模式把“实测差压”填成现场读数。</li>
           <li>看结果：设计看 <b>所选基准孔径 d_b</b>（20℃基准就是 d₂₀）；校核看 <b>校核结果</b>；反算看 <b>反算流量</b>。</li>
           <li>再看黄色警告：没有黄色警告=满足页面校核条件；有黄色警告按提示改输入。</li>
@@ -412,7 +412,7 @@
     </div>
     <div class="mhint" id="oModeNote" style="margin:8px 0 0;">注意：设计和校核按 Qnor（未填按 QFS）的雷诺数取 C，反算流量按实测流量的雷诺数取 C；拿同一块孔板和同一差压回代，流量可能有约 0.1%～0.2% 级差异（C 的参考流量不同，不是算错）；要严格对齐，可在“高级自定义”把 C 改成手动并填同一个值。</div>
     <div class="grid">
-      <div class="field"><label>尺寸基准（D 与孔径）</label>
+      <div class="field"><label>尺寸基准（选“自定义”后在右侧填 Tb）</label>
         <select id="oBasis" data-prev="20" onchange="onBasisChange()">
           <option value="20" selected>20℃ 基准（标准换算）</option>
           <option value="work">工作温度 T 基准（热态实测）</option>
@@ -809,7 +809,7 @@ function syncOrificeUI(){
   var mode=oMode(), verify=mode==='verify', flow=mode==='flow', needBore=mode!=='design', basis=oBasis();
   var Tb=oBasisTemp(basis), bt=isFinite(Tb)?fmt(Tb,1)+'℃':'自定义Tb';
   var warm=$('oBasisTempWrap'); if(warm){ warm.style.display='block'; warm.style.opacity=(basis==='custom')?'1':'0.62'; }
-  var tbEl=$('oBasisT'); if(tbEl) tbEl.disabled=(basis!=='custom');
+  var tbEl=$('oBasisT'); if(tbEl){ tbEl.disabled=(basis!=='custom'); tbEl.style.borderColor=(basis==='custom')?'#2563eb':''; }
   var tbLabel=$('oBasisTLabel'); if(tbLabel) tbLabel.textContent=(basis==='custom')?'自定义基准温度 Tb（℃，现在填这里）':'自定义基准温度 Tb（℃；先在左边选“自定义”）';
   var bore=$('obore'), bl=$('oBoreLabel');
   var nm = basis==='work' ? '工作温度孔径 d_t' : (basis==='custom' ? '基准孔径 d_b（'+bt+'）' : '20℃孔径 d₂₀');
@@ -817,7 +817,7 @@ function syncOrificeUI(){
     bore.disabled=!needBore;
     bore.placeholder = needBore ? (basis==='work'?'填工作温度 T 下孔径':(basis==='custom'?'填 '+bt+' 基准下孔径':'填 20℃ 孔径')) : '设计模式自动求出';
   }
-  if(bl) bl.textContent = nm + (verify?'（mm，校核输入）':(flow?'（mm，反算输入）':'（mm，设计输出）'));
+  if(bl) bl.textContent = nm + (verify?'（mm，校核输入，可填任意值）':(flow?'（mm，反算输入，可填任意值）':'（mm，设计模式自动算出；要自己填孔径请切“校核模式”或“反算流量”）'));
   var dl=$('oDLabel');
   if(dl) dl.textContent = basis==='work' ? '管道内径 D（mm，必填，工作温度 T）' : (basis==='custom' ? '管道内径 D（mm，必填，'+bt+' 基准）' : '管道内径 D（mm，必填，20℃）');
   var dbl=$('o_dbasis_label');
