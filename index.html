@@ -49,6 +49,17 @@
   .out-item span { font-size:17px; font-weight:700; color:var(--acc-dark); font-variant-numeric:tabular-nums; }
   .oerr { color:#c00; font-size:14px; line-height:1.7; }
   .owarn { color:#9a6700; font-size:13px; line-height:1.7; margin-top:6px; }
+  .manual { margin:0 0 14px; border:1px solid #cfe3fb; border-radius:8px; padding:10px 12px; background:#f8fbff; }
+  .manual summary { font-size:14px; color:#08529f; font-weight:700; }
+  .manual-body { margin-top:10px; font-size:13px; color:#1f2328; line-height:1.75; }
+  .mhint { background:#eef5ff; border:1px solid #dfeeff; border-radius:6px; padding:6px 8px; color:#084d8f; margin-bottom:8px; }
+  .manual-body h4 { margin:12px 0 4px; font-size:13px; color:#08529f; }
+  .manual-body ul, .manual-body ol { margin:4px 0 8px 20px; padding:0; }
+  .manual-body li { margin:2px 0; }
+  .manual-body table.mtab { font-size:12px; margin:6px 0 10px; background:#fff; }
+  .manual-body table.mtab th, .manual-body table.mtab td { padding:5px 7px; text-align:left; vertical-align:top; line-height:1.65; word-break:break-word; }
+  .manual-body table.mtab th { background:#eef5ff; color:#08529f; }
+  .manual-body table.mtab td:first-child { white-space:nowrap; }
   .reg { border-top:1px dashed var(--line); margin-top:14px; padding-top:12px; }
   .btn-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   button.act { background:var(--acc); color:#fff; border:none; padding:9px 20px; border-radius:8px; font-size:14px; cursor:pointer; }
@@ -263,6 +274,67 @@
       <span class="obadge">流量单位：kg/h</span>
     </div>
     <div class="note" style="margin:0 0 12px;">说明：本页按 GB/T 2624 计算节流孔板流量；限流孔板用于降压、限流，不在本页计算范围。</div>
+    <details class="manual" open>
+      <summary>使用说明书（新手先看这里：该填什么、该看哪个数）</summary>
+      <div class="manual-body">
+        <div class="mhint">页面已经填好一组示例数据，直接往下看就能看到结果；算自己的工况时，把输入框里的数字改成你的数据，结果会自动重算。</div>
+
+        <h4>1. 先选模式：你是“算孔径”还是“验孔径”</h4>
+        <ul>
+          <li><b>设计模式</b>：还不知道孔板开多大 → 填工况，系统反算孔径。最终看 <b>20℃孔径 d₂₀</b>。</li>
+          <li><b>校核模式</b>：手里已有孔板孔径 → 填现有孔径，系统反算需要多大差压。最终看 <b>校核结果</b> 是否“合格”。</li>
+        </ul>
+
+        <h4>2. 必填项怎么填</h4>
+        <table class="mtab">
+          <thead><tr><th>项目</th><th>填什么 / 小白注意</th></tr></thead>
+          <tbody>
+            <tr><td><b>尺寸基准</b></td><td>默认选 <b>20℃基准</b>。只有你手里量的是热态管道内径、热态孔径时，才选“工作温度 T 基准”。</td></tr>
+            <tr><td><b>介质状态</b></td><td>液体 / 气体 / 蒸汽。选气体或蒸汽时，会多出 <b>κ</b> 和 <b>Z</b> 两格，必须填。</td></tr>
+            <tr><td><b>管道内径 D</b></td><td>填管道<b>内径</b>，不是外径，单位 mm。20℃基准填图纸/常温内径。</td></tr>
+            <tr><td><b>操作压力 P</b></td><td>填表压，单位 MPa.G；常压填 0。不要填绝压。</td></tr>
+            <tr><td><b>操作温度 T</b></td><td>介质工作温度，单位 ℃。</td></tr>
+            <tr><td><b>最大流量 Qmax</b></td><td>工艺最大流量，单位 kg/h。</td></tr>
+            <tr><td><b>刻度流量 QFS</b></td><td>流量计满刻度/最大刻度，单位 kg/h；一般要 ≥ Qmax，按规格书或变送器量程填。</td></tr>
+            <tr><td><b>差压上限 Δp<sub>max</sub></b></td><td>差压变送器/设计允许的最大差压，单位 kPa。</td></tr>
+            <tr><td><b>操作密度 ρ</b></td><td>介质在工作 P、T 下的密度，单位 kg/m³。</td></tr>
+            <tr><td><b>动力黏度 μ</b></td><td>介质在工作温度下的动力黏度，单位 mPa·s。</td></tr>
+            <tr><td><b>允许压力损失</b></td><td>工艺允许的最大永久压损，单位 kPa。</td></tr>
+            <tr><td><b>κ / Z</b></td><td>只有气体/蒸汽填：等熵指数 κ、压缩系数 Z；液体自动隐藏，不用管。</td></tr>
+            <tr><td><b>孔径输入框</b></td><td>只有校核模式要填：手里孔板是 20℃孔径就填 d₂₀；选工作温度基准就填 d_t。设计模式不用填，自动算出。</td></tr>
+          </tbody>
+        </table>
+
+        <h4>3. 选填项：不知道可以留空</h4>
+        <ul>
+          <li><b>正常流量 Qnor / 最小流量 Qmin</b>：填了会多算对应差压；Qnor 还会用于设计时 C 的迭代，不填就按 QFS 算。</li>
+          <li><b>管道外径 OD / 管道材质</b>：知道就填；材质影响热膨胀，默认碳钢。</li>
+          <li><b>介质名称</b>：只用于历史记录备注，不影响计算。</li>
+        </ul>
+
+        <h4>4. 结果区该看哪几个数</h4>
+        <table class="mtab">
+          <thead><tr><th>结果项</th><th>怎么看</th></tr></thead>
+          <tbody>
+            <tr><td><b>20℃孔径 d₂₀</b></td><td><b>设计模式最重要：</b>拿去加工/下规格书的就是它。校核模式里它是你填的或换算出的值。</td></tr>
+            <tr><td><b>工作温度孔径 d_t</b></td><td>孔板在实际工作温度下的孔径，用来和现场热态尺寸对比。</td></tr>
+            <tr><td><b>校核结果</b></td><td><b>校核模式最重要：</b>显示“所需ΔpFS / 上限”，后面写“合格”才可用；“超限”要改孔径或差压上限。</td></tr>
+            <tr><td><b>满刻度压力损失</b></td><td>必须 ≤ 允许压力损失；超了页面下方会出黄色警告。</td></tr>
+            <tr><td><b>Qmax/Qnor/Qmin 对应差压</b></td><td>三个流量对应三个差压，都不能超过差压上限；Qmax 对应差压超了先检查 QFS 或差压上限。</td></tr>
+            <tr><td><b>β（孔径比）</b></td><td>推荐 0.1～0.75；超出范围页面会出黄色警告（仍能算，但标准适用性差）。</td></tr>
+            <tr><td><b>ε、C、Re、不确定度</b></td><td>标准校核参数：ε 液体=1，气体/蒸汽&lt;1；C 约 0.6；Re 一般应 ≥5000；不确定度是估算参考，以实流标定为准。</td></tr>
+          </tbody>
+        </table>
+
+        <h4>5. 最简操作顺序</h4>
+        <ol>
+          <li>选模式：算孔径选“设计”，验现有孔板选“校核”。</li>
+          <li>按第 2 节把必填项改成你的工况；气体/蒸汽补填 κ、Z；校核模式填孔径。</li>
+          <li>看结果：设计看 <b>20℃孔径 d₂₀</b>；校核看 <b>校核结果</b>。</li>
+          <li>再看黄色警告：没有黄色警告=满足页面校核条件；有黄色警告按提示改输入。</li>
+        </ol>
+      </div>
+    </details>
     <div class="seg">
       <label><input type="radio" name="omode" value="design" checked onchange="syncOrificeUI();scheduleRecalc();"> 设计模式：由流量反算孔径</label>
       <label><input type="radio" name="omode" value="verify" onchange="syncOrificeUI();scheduleRecalc();"> 校核模式：已知孔径校核差压</label>
@@ -315,6 +387,7 @@
     </details>
 
     <div class="result">
+      <div class="note" style="margin:0 0 6px;">结果怎么看：设计模式重点看“20℃孔径 d₂₀”；校核模式重点看“校核结果”。黄色字是警告，红字是错误。</div>
       <div id="o_err" class="oerr" style="display:none;"></div>
       <div class="out-grid">
         <div class="out-item"><b>20℃孔径 d₂₀（mm）</b><span id="o_d20_out">—</span></div>
