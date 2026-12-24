@@ -252,15 +252,17 @@
   </div>
 
   <!-- ============ 孔板流量计 ============ -->
-  <div class="toolhead">孔板流量计</div>
+  <div class="toolhead">节流孔板流量计</div>
   <div class="card first">
-    <h2>法兰取压标准孔板计算器</h2>
+    <h2>节流孔板流量计算器（法兰取压标准孔板）</h2>
     <div class="obadges">
+      <span class="obadge">用途：节流孔板流量测量（非限流孔板）</span>
       <span class="obadge">标准：GB/T 2624-2006</span>
       <span class="obadge">形式：法兰取压标准孔板</span>
       <span class="obadge">取压方式：法兰取压</span>
       <span class="obadge">流量单位：kg/h</span>
     </div>
+    <div class="note" style="margin:0 0 12px;">说明：本页按 GB/T 2624 计算节流孔板流量；限流孔板用于降压、限流，不在本页计算范围。</div>
     <div class="seg">
       <label><input type="radio" name="omode" value="design" checked onchange="syncOrificeUI();scheduleRecalc();"> 设计模式：由流量反算孔径</label>
       <label><input type="radio" name="omode" value="verify" onchange="syncOrificeUI();scheduleRecalc();"> 校核模式：已知孔径校核差压</label>
@@ -333,7 +335,7 @@
     </div>
 
     <div class="formula">
-      固定：GB/T 2624-2006、法兰取压标准孔板、法兰取压、kg/h。<br>
+      固定：GB/T 2624-2006、法兰取压标准孔板（节流孔板，用于流量测量）、法兰取压、kg/h。<br>
       质量流量 qₘ = C/√(1−β⁴)·ε·(π/4)d²·√(2ρΔp)。流出系数 C 按 Reader-Harris/Gallagher(1998) 法兰取压公式计算，设计时用 Qnor（未填则用 QFS）的雷诺数迭代；ε 液体取 1，气体/蒸汽按标准公式 ε=1−(0.351+0.256β⁴+0.93β⁸)[1−(p₂/p₁)^(1/κ)]，要求 p₂/p₁≥0.75。<br>
       尺寸换算：工作温度孔径 d_t = d₂₀[1+α板(T−20)]（孔板按 316SS，α=16.5×10⁻⁶/℃），管道工作内径 D_t = D₂₀[1+α管(T−20)]。尺寸基准可选“20℃基准”或“工作温度 T 基准”：校核模式可直接输入 d₂₀ 或 d_t；设计模式同时输出 d₂₀ 与 d_t。<br>
       满刻度压力损失 Δϖ/Δp = [√(1−β⁴(1−C²))−Cβ²] / [√(1−β⁴(1−C²))+Cβ²]；不确定度按标准 C、ε 不确定度并合 d 0.1%、D 0.5% 估算，仅供参考，以实流标定为准。
@@ -707,7 +709,7 @@ function calcOrifice(){
   var fluid=($('oFluid')&&$('oFluid').value.trim())||'';
   var st=(mode==='design'?'设计':'校核');
   var basisTxt=(basis==='work'?'工作温度基准':'20℃基准');
-  last['孔板']='GB/T 2624-2006｜'+st+'｜'+basisTxt+'｜'+state+(fluid?' '+fluid:'')+'｜D'+fmt(Dsel,2)+(basis==='work'?'@T':'@20℃')+'/P'+fmt(P,3)+'MPa.G/T'+fmt(T,1)+'℃｜QFS'+fmt(QFS,1)+'kg/h/Δp上限'+fmt(dpMax,2)+'kPa｜Qmax'+fmt(Qmax,1)+'kg/h → d20 '+fmt(d20,3)+'mm / d_t '+fmt(dwWork,3)+'mm，β '+fmt(beta,6)+'，ε '+fmt(eps,4)+'，C '+fmt(C,6)+'，Re '+Math.round(ReMax)+'，满刻度压损 '+fmt(ploss,3)+'kPa'+(state!=='液体'?'，κ='+fmt(k,3)+'/Z='+fmt(Z,4):'');
+  last['孔板']='GB/T 2624-2006 节流孔板｜'+st+'｜'+basisTxt+'｜'+state+(fluid?' '+fluid:'')+'｜D'+fmt(Dsel,2)+(basis==='work'?'@T':'@20℃')+'/P'+fmt(P,3)+'MPa.G/T'+fmt(T,1)+'℃｜QFS'+fmt(QFS,1)+'kg/h/Δp上限'+fmt(dpMax,2)+'kPa｜Qmax'+fmt(Qmax,1)+'kg/h → d20 '+fmt(d20,3)+'mm / d_t '+fmt(dwWork,3)+'mm，β '+fmt(beta,6)+'，ε '+fmt(eps,4)+'，C '+fmt(C,6)+'，Re '+Math.round(ReMax)+'，满刻度压损 '+fmt(ploss,3)+'kPa'+(state!=='液体'?'，κ='+fmt(k,3)+'/Z='+fmt(Z,4):'');
 }
 function calcTankWater(){
   var D=num('twD'), d=num('twd'), H=num('twH');
