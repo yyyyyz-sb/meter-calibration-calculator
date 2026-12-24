@@ -401,6 +401,14 @@
           </tbody>
         </table>
         <div class="mhint">试算结果和页面不一致时，先检查：介质状态/流量单位/计算标准/取压方式是否选对；孔径是不是填成了工作温度 d_t 而不是 20℃ d₂₀；P 的表压/绝压类型是否一致；气体是否填了 κ（自动 ε 时必填）；有没有黄色警告超出适用范围。</div>
+
+        <h4>8. 补充选项怎么用（现场可能遇到的情况）</h4>
+        <ul>
+          <li><b>不确定度补充分量：</b>“补充选项”里的 <b>u_Δp</b>（差压相对不确定度，%）和 <b>u_ρ</b>（密度相对不确定度，%）填了会按方和根计入“不确定度（估算）”；留空就不计，默认结果不变。适合变送器/密度数据有标称精度时补充。</li>
+          <li><b>现场安装 / 孔板结构记录：</b>孔板厚度 e、刃口厚度 e′、上下游直管段长度（×D）、管道绝对粗糙度、取压口直径，这些<b>只记录并写进历史/导出，不参与公式计算</b>，也不会自动判定是否合格；要按对应标准和厂家要求自己核对。</li>
+          <li><b>其他情况对应位置：</b>气体/蒸汽 → 必填 κ（Z 选填）；流量按 Nm³/h → 填标况密度 ρN；流量按 m³/h → 填工作密度 ρ；有标定证书/规格书给 C 或 ε → 到“高级自定义”改手动指定；材质没有 → 自定义 α管/α板；尺寸不是 20℃ 量的 → 改“尺寸基准”或自定义 Tb。</li>
+          <li><b>超出公式范围的情况：</b>含颗粒、结垢、两相流、脉动流的工况不在标准孔板公式适用范围内，页面只能按当前输入估算，不能代替实流标定。</li>
+        </ul>
       </div>
     </details>
     </div>
@@ -527,6 +535,25 @@
       <div class="note">手动 C / ε 只建议用于实流标定值、厂家数据或规格书给定值；此时结果属于修正计算，页面会黄色提示，不再等同于当前标准默认公式预测值。标准孔板优先保持“自动”。</div>
     </details>
 
+    <details open>
+      <summary>补充选项：现场常见情况和额外参数（按需填；不填不影响默认结果）</summary>
+      <div class="note" style="margin:0 0 8px;"><b>① 不确定度补充分量（会计入总不确定度）：</b>差压变送器、密度数据有标称不确定度就填；留空=不计入。</div>
+      <div class="grid">
+        <div class="field"><label>差压相对不确定度 u_Δp（%，选填，默认不计）</label><input id="oUDp" type="number" value="" step="any" placeholder="留空=不计"></div>
+        <div class="field"><label>密度相对不确定度 u_ρ（%，选填，默认不计）</label><input id="oURho" type="number" value="" step="any" placeholder="留空=不计"></div>
+      </div>
+      <div class="note" style="margin:10px 0 8px;"><b>② 现场安装 / 孔板结构记录（仅记录、导出，不参与公式计算）：</b>规格书、安装交底或检修记录里有这些项就填，方便存档；是否满足标准限值需按对应标准和厂家要求判断。</div>
+      <div class="grid">
+        <div class="field"><label>孔板厚度 e（mm，仅记录）</label><input id="oPlateE" type="number" value="" step="any" placeholder="选填"></div>
+        <div class="field"><label>孔板刃口厚度 e′（mm，仅记录）</label><input id="oEdgeE" type="number" value="" step="any" placeholder="选填"></div>
+        <div class="field"><label>上游直管段长度（×D，仅记录）</label><input id="oLup" type="number" value="" step="any" placeholder="选填"></div>
+        <div class="field"><label>下游直管段长度（×D，仅记录）</label><input id="oLdown" type="number" value="" step="any" placeholder="选填"></div>
+        <div class="field"><label>管道绝对粗糙度（μm，仅记录）</label><input id="oRough" type="number" value="" step="any" placeholder="选填"></div>
+        <div class="field"><label>取压口直径（mm，仅记录）</label><input id="oTapD" type="number" value="" step="any" placeholder="选填"></div>
+      </div>
+      <div class="note"><b>③ 其他常见情况填在哪里：</b>气体/蒸汽 → 必填 κ（Z 选填）；流量按 Nm³/h → 填标况密度 ρN；流量按 m³/h → 填工作密度 ρ；有标定证书/规格书给了 C 或 ε → 到“高级自定义”改手动指定；材质表里没有 → 自定义 α管/α板；尺寸不是 20℃ 量的 → 改“尺寸基准”或自定义 Tb。含颗粒、结垢、两相流、脉动流的工况不在标准孔板公式适用范围内，结果只能作估算，需要实流标定。</div>
+    </details>
+
     <div class="result">
       <div class="note" style="margin:0 0 6px;">结果怎么看：设计模式重点看“所选基准孔径 d_b”；校核模式重点看“校核结果”；反算流量模式重点看“反算流量”。黄色字是警告，红字是错误。注意：设计/校核按 Qnor（未填按 QFS）的 Re 取 C，反算按实测流量的 Re 取 C，同一组孔径+差压回代可能有约 0.1%～0.2% 级差异（不是算错），详见模式选择下方的蓝框备注。</div>
       <div id="o_err" class="oerr" style="display:none;"></div>
@@ -560,7 +587,7 @@
       流量单位：内部统一 kg/h；切换 t/h、kg/s、m³/h、Nm³/h 时按换算系数自动转换。m³/h 按工作温度工况 ρ 换算（qₘ=qᵥρ）；Nm³/h 按标况密度 ρN 换算（qₘ=qᵥNρN）。反算流量结果也按所选单位输出。<br>
       压缩系数 Z：该式直接使用工作条件下密度 ρ；Z 不单独出现在孔板 ε 公式里，所以 Z 仅作记录——如果你的 ρ 是按 Z 换算得到的，Z 已经包含在 ρ 里。<br>
       尺寸换算：以 20℃ 为参考，d_b=d₂₀[1+α板(Tb−20)]，d_t=d₂₀[1+α板(T−20)]=d_b·[1+α板(T−20)]/[1+α板(Tb−20)]；管道同理 D_t=D_b·[1+α管(T−20)]/[1+α管(Tb−20)]。α管、α板可按材质选择或自定义；尺寸基准可选 20℃、工作温度 T 或自定义 Tb。<br>
-      压力损失 Δϖ/Δp = [√(1−β⁴(1−C²))−Cβ²] / [√(1−β⁴(1−C²))+Cβ²]；不确定度按 C、ε、d、D 分量的方和根估算，各分量可自定义，仅供参考，以实流标定为准。<br>
+      压力损失 Δϖ/Δp = [√(1−β⁴(1−C²))−Cβ²] / [√(1−β⁴(1−C²))+Cβ²]；不确定度按 C、ε、d、D 分量的方和根估算，各分量可自定义；在“补充选项”填了 u_Δp、u_ρ 时也一并按方和根计入（留空不计），仅供参考，以实流标定为准。<br>
       适用范围：单相牛顿流体稳定流；标准孔板一般要求 50≤D≤1000 mm、0.1≤β≤0.75、d≥12.5 mm。雷诺数下限：法兰取压与 ASME 为 max(5000, 170β²D(mm))；角接取压和 D-D/2 取压为 5000（β≤0.56）或 16000β²（β&gt;0.56）。气体/蒸汽 p₂/p₁≥0.75（ASME 为 ≥0.80），ASME 另要求差压≤250 kPa。超出范围页面会黄字警告；手动 C/ε 时不再等同于标准默认预测值。孔板厚度、刃口磨损、取压口阻塞、两相流/脉动流不在该公式内，需要实流标定。
     </div>
     <div class="note">说明：GB/T 2624-2006、ISO 5167-2:2003/2022、ASME MFC-3M-2004 在孔板 C、ε 公式上同源（RHG 1998），可切换的是标准标注、取压方式和由标准决定的适用边界（如 ASME 的 p₂/p₁≥0.80、差压≤250 kPa、雷诺数下限）。这不等于任何孔板形式都能硬套：限流孔板、非标孔板、楔形/文丘里/喷嘴等不在本页范围，仍需对应公式或实流标定。</div>
@@ -1121,8 +1148,8 @@ function calcOrifice(){
   var dpQmax=(mode==='flow')?NaN:dpForScale*Math.pow(Qmax/QFS,2);
   var dpQnor=(mode!=='flow'&&Qnor>0)?dpForScale*Math.pow(Qnor/QFS,2):NaN;
   var dpQmin=(mode!=='flow'&&Qmin>0)?dpForScale*Math.pow(Qmin/QFS,2):NaN;
-  var udRaw=oRead('oUd'), uDRaw=oRead('oUD'), uCRaw=oRead('oUC'), uEpsRaw=oRead('oUEps');
-  if((isFinite(udRaw)&&udRaw<0)||(isFinite(uDRaw)&&uDRaw<0)||(isFinite(uCRaw)&&uCRaw<0)||(isFinite(uEpsRaw)&&uEpsRaw<0)) return oShowErr('不确定度分量不能为负数。');
+  var udRaw=oRead('oUd'), uDRaw=oRead('oUD'), uCRaw=oRead('oUC'), uEpsRaw=oRead('oUEps'), uDpRaw=oRead('oUDp'), uRhoRaw=oRead('oURho');
+  if((isFinite(udRaw)&&udRaw<0)||(isFinite(uDRaw)&&uDRaw<0)||(isFinite(uCRaw)&&uCRaw<0)||(isFinite(uEpsRaw)&&uEpsRaw<0)||(isFinite(uDpRaw)&&uDpRaw<0)||(isFinite(uRhoRaw)&&uRhoRaw<0)) return oShowErr('不确定度分量不能为负数。');
   var ud=isFinite(udRaw)?udRaw:0.1, uD=isFinite(uDRaw)?uDRaw:0.5;
   var uC;
   if(isFinite(uCRaw)) uC=uCRaw;
@@ -1140,7 +1167,8 @@ function calcOrifice(){
   }
   var uDiam=2/(1-b4)*ud;
   var uPipe=2*b4/(1-b4)*uD;
-  var unc=Math.sqrt(uC*uC+uEps*uEps+uDiam*uDiam+uPipe*uPipe);
+  var uDp=isFinite(uDpRaw)?uDpRaw:0, uRho=isFinite(uRhoRaw)?uRhoRaw:0;
+  var unc=Math.sqrt(uC*uC+uEps*uEps+uDiam*uDiam+uPipe*uPipe+uDp*uDp+uRho*uRho);
 
   if(beta<0.1||beta>0.75) warn.push('β='+fmt(beta,4)+' 超出标准孔板推荐范围 0.1～0.75');
   if(dwWork<12.5) warn.push('工作温度孔径 d_t='+fmt(dwWork,2)+' mm < 12.5 mm，超出标准孔板适用范围');
@@ -1193,7 +1221,17 @@ function calcOrifice(){
   var basisTxt=(basis==='work'?'工作温度基准':(basis==='custom'?'自定义基准 '+fmt(Tb,1)+'℃':'20℃基准'));
   var pUnit=($('oPtype')&&$('oPtype').value==='a')?'MPa.A':'MPa.G';
   var flowPart=(mode==='flow')?('实测Δp '+fmt(dpMax,2)+'kPa → Q '+fmt(qOut,qDec)+flowLabel+(flowUnit!=='kgh'?'（'+fmt(flowQm,1)+'kg/h）':'')):('QFS '+fmt(QFS/flowFactor,2)+flowLabel+' / Δp上限 '+fmt(dpMax,2)+'kPa / Qmax '+fmt(Qmax/flowFactor,2)+flowLabel);
-  last['孔板']=std.label+' 节流孔板｜'+tapsTxt+'｜'+st+'｜'+basisTxt+'｜'+state+(fluid?' '+fluid:'')+'｜D'+fmt(Dsel,2)+(basis==='work'?'@T':(basis==='custom'?'@'+fmt(Tb,1)+'℃':'@20℃'))+'/P'+fmt(P,3)+pUnit+'/T'+fmt(T,1)+'℃｜'+flowPart+' → d_b '+fmt(dBasis,3)+'mm / d20 '+fmt(d20,3)+'mm / d_t '+fmt(dwWork,3)+'mm，β '+fmt(beta,6)+'，ε '+fmt(eps,4)+'，C '+fmt(C,6)+'，Re '+Math.round(ReMax)+'，压力损失 '+fmt(ploss,3)+'kPa'+(gas?('，κ='+fmt(k,3)+(isFinite(Z)?'/Z='+fmt(Z,4):'')):'');
+  var extraRec=[];
+  var _pe=oRead('oPlateE'), _ee=oRead('oEdgeE'), _lu=oRead('oLup'), _ld=oRead('oLdown'), _rg=oRead('oRough'), _td=oRead('oTapD');
+  if(isFinite(_pe)&&_pe>0) extraRec.push('板厚e='+fmt(_pe,2)+'mm');
+  if(isFinite(_ee)&&_ee>0) extraRec.push('刃口e\u2032='+fmt(_ee,2)+'mm');
+  if(isFinite(_lu)&&_lu>0) extraRec.push('L上='+fmt(_lu,1)+'D');
+  if(isFinite(_ld)&&_ld>0) extraRec.push('L下='+fmt(_ld,1)+'D');
+  if(isFinite(_rg)&&_rg>0) extraRec.push('粗糙度='+fmt(_rg,2)+'μm');
+  if(isFinite(_td)&&_td>0) extraRec.push('取压口φ='+fmt(_td,2)+'mm');
+  if(isFinite(uDpRaw)&&uDpRaw>0) extraRec.push('uΔp='+fmt(uDpRaw,2)+'%');
+  if(isFinite(uRhoRaw)&&uRhoRaw>0) extraRec.push('uρ='+fmt(uRhoRaw,2)+'%');
+  last['孔板']=std.label+' 节流孔板｜'+tapsTxt+'｜'+st+'｜'+basisTxt+'｜'+state+(fluid?' '+fluid:'')+'｜D'+fmt(Dsel,2)+(basis==='work'?'@T':(basis==='custom'?'@'+fmt(Tb,1)+'℃':'@20℃'))+'/P'+fmt(P,3)+pUnit+'/T'+fmt(T,1)+'℃｜'+flowPart+' → d_b '+fmt(dBasis,3)+'mm / d20 '+fmt(d20,3)+'mm / d_t '+fmt(dwWork,3)+'mm，β '+fmt(beta,6)+'，ε '+fmt(eps,4)+'，C '+fmt(C,6)+'，Re '+Math.round(ReMax)+'，压力损失 '+fmt(ploss,3)+'kPa'+(gas?('，κ='+fmt(k,3)+(isFinite(Z)?'/Z='+fmt(Z,4):'')):'')+(extraRec.length?('，补充记录：'+extraRec.join('/')):'');
 }
 function calcTankWater(){
   var D=num('twD'), d=num('twd'), H=num('twH');
