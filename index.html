@@ -322,7 +322,7 @@
             <tr><td><b>计算标准 / 取压方式</b></td><td>按图纸或规格书选。默认 GB/T 2624-2006、法兰取压。可选 ISO 5167-2:2003/2022、ASME MFC-3M-2004；取压可选法兰、角接、D-D/2。不同标准/取压方式会改 C、ε 公式和适用边界（见“公式与适用范围”），不是只换名字。</td></tr>
             <tr><td><b>介质状态</b></td><td>液体 / 气体 / 蒸汽。选气体或蒸汽时，会多出 <b>κ</b> 和 <b>Z</b> 两格；按公式算 ε 时 κ 必填（κ&gt;1），Z 只记录可留空。</td></tr>
             <tr><td><b>管道内径 D</b></td><td>填<b>所选基准温度下的管道内径</b>，不是外径，单位 mm。以 20℃ 为例：填图纸/常温下的内径；基准改成工作温度或自定义 Tb，就填对应温度下的内径。</td></tr>
-            <tr><td><b>操作压力 P / 压力类型</b></td><td>压力类型选 <b>表压 MPa.G</b> 就填表压（常压填 0）；手里是绝对压力就选 <b>绝压 MPa.A</b> 并填绝压。页面内部会统一换算成绝对压力再算 p₂/p₁ 和 ε。</td></tr>
+            <tr><td><b>操作压力 P / 压力类型</b></td><td>压力类型选 <b>表压 MPa.G</b> 就填表压（常压填 0）；手里是绝对压力就选 <b>绝压 MPa.A</b> 并填绝压。页面内部会统一换算成绝对压力再算 p₂/p₁ 和 ε。<b>液体模式</b>下 P 和压力类型不参与公式（ρ、μ 已经给了），只作记录/导出，可以留空；切到气体/蒸汽时才必填。</td></tr>
             <tr><td><b>操作温度 T</b></td><td>介质实际工作温度，单位 ℃（和尺寸基准无关，始终填真实工作温度）。</td></tr>
             <tr><td><b>流量单位</b></td><td>Qmax / QFS / Qnor / Qmin 共用同一单位：kg/h、t/h、kg/s、m³/h（工作温度工况，按 ρ 换算）、Nm³/h（标况，按标况密度 ρN 换算）。切换单位时输入框数值会自动换算，结果也按所选单位显示并附 kg/h 参考。选 Nm³/h 要填标况密度 ρN。</td></tr>
             <tr><td><b>最大流量 Qmax / 刻度流量 QFS</b></td><td>设计和校核必填，单位跟随上面的“流量单位”。Qmax 是工艺最大流量，QFS 是流量计满刻度，通常 QFS ≥ Qmax；反算流量模式这两格会隐藏，不用填。<b>只有勾选“严格回代”时，才在旁边单独填一个参考流量 Qref（抄规格书 Qnor；没有 Qnor 就抄 QFS），不会拿隐藏的旧值顶替。</b></td></tr>
@@ -464,7 +464,7 @@
       </div>
       <div class="field"><label id="oDLabel">管道内径 D（mm，必填，20℃）</label><input id="oD" type="number" value="77.92" step="any"></div>
       <div class="field"><label id="oPLabel">操作压力 P（MPa.G，必填）</label><input id="oP" type="number" value="0.5" step="any"></div>
-      <div class="field"><label>压力类型（必填）</label>
+      <div class="field"><label id="oPtypeLabel">压力类型（必填）</label>
         <select id="oPtype" onchange="syncOrificeUI();scheduleRecalc();">
           <option value="g" selected>表压 MPa.G</option>
           <option value="a">绝压 MPa.A</option>
@@ -862,7 +862,8 @@ function syncOrificeUI(){
   var dbl=$('o_dbasis_label');
   if(dbl) dbl.textContent = basis==='work' ? '所选基准孔径 d_b（=d_t，工作温度 T）' : (basis==='custom' ? '所选基准孔径 d_b（'+bt+' 基准）' : '所选基准孔径 d_b（=d₂₀，20℃基准）');
   var pAbs=($('oPtype') && $('oPtype').value==='a');
-  var pl=$('oPLabel'); if(pl) pl.textContent='操作压力 P（MPa.'+(pAbs?'A':'G')+'，必填）';
+  var pl=$('oPLabel'); if(pl) pl.textContent=gas?'操作压力 P（MPa.'+(pAbs?'A':'G')+'，必填）':'操作压力 P（MPa.'+(pAbs?'A':'G')+'，选填；液体只作记录，不参与公式）';
+  var ptl=$('oPtypeLabel'); if(ptl) ptl.textContent=gas?'压力类型（必填）':'压力类型（液体只作记录）';
   var pmw=$('oPipeAlphaWrap'); if(pmw) pmw.style.display=($('oMat') && $('oMat').value==='custom')?'block':'none';
   var plmw=$('oPlateAlphaWrap'); if(plmw) plmw.style.display=($('oPlateMat') && $('oPlateMat').value==='custom')?'block':'none';
   var cMan=($('oCmode') && $('oCmode').value==='manual');
@@ -987,12 +988,14 @@ function calcOrifice(){
   syncOrificeUI();
   if(!$('oQFS')) return;
   var state=$('ostate').value, mode=oMode(), basis=oBasis();
+  var gas = state!=='液体';
   var Dsel=oRead('oD'), P=oRead('oP'), T=oRead('oT'), dpInput=oRead('oDPmax');
   var rho=oRead('oRho'), mu=oRead('oMu'), allowLoss=oRead('oLoss');
-  var needFlow=mode!=='flow', flowUnit=oFlowUnit(), flowLabel=oFlowUnitLabel(flowUnit);
-  if(!(Dsel>0)||isNaN(P)||isNaN(T)||!(dpInput>0)||!(rho>0)||!(mu>0)){
-    return oShowErr(mode==='flow'?'请填完必填项：D、P、T、实测差压、ρ、μ（均为正数；P 表压时可为 0）。':'请填完必填项：D、P、T、差压上限、ρ、μ（均为正数；P 表压时可为 0）。');
+  if(!gas && !isFinite(P)) P=0;
+  if(!(Dsel>0)||isNaN(T)||(gas && isNaN(P))||!(dpInput>0)||!(rho>0)||!(mu>0)){
+    return oShowErr(mode==='flow'?('请填完必填项：D、'+(gas?'P、':'')+'T、实测差压、ρ、μ（均为正数'+(gas?'；P 表压时可为 0':'')+'）。'):'请填完必填项：D、'+(gas?'P、':'')+'T、差压上限、ρ、μ（均为正数'+(gas?'；P 表压时可为 0':'')+'）。');
   }
+  var needFlow=mode!=='flow', flowUnit=oFlowUnit(), flowLabel=oFlowUnitLabel(flowUnit);
   var QmaxRaw=oRead('oQmax'), QFSRaw=oRead('oQFS'), qnorRaw=oRead('oQnor'), qminRaw=oRead('oQmin');
   var rhoN=oRead('oRhoN'), flowFactor=oFlowFactor(flowUnit,rho,rhoN);
   if(!isFinite(flowFactor)||!(flowFactor>0)) return oShowErr(flowUnit==='m3h'?'流量单位选 m³/h 时必须先填有效的工作密度 ρ（kg/m³）。':'流量单位选 Nm³/h 时必须填有效的标况密度 ρN（kg/Nm³）。');
@@ -1007,8 +1010,7 @@ function calcOrifice(){
   if(basis==='custom' && !isFinite(Tb)) return oShowErr('选了自定义尺寸基准：请填写基准温度 Tb（℃）。');
   if(!isFinite(Tb)) return oShowErr('尺寸基准需要操作温度 T 或基准温度 Tb，请检查温度输入。');
   var pAbs=oPabs();
-  if(!(pAbs>0)) return oShowErr('操作压力换算后的绝对压力≤0，请检查压力值和压力类型。');
-  var gas=state!=='液体';
+  if(gas && !(pAbs>0)) return oShowErr('操作压力换算后的绝对压力≤0，请检查压力值和压力类型。');
   var epsManual=gas && $('oEpsMode') && $('oEpsMode').value==='manual';
   var epsManualVal=NaN;
   var k=1.4, Z=NaN;
