@@ -630,6 +630,7 @@
       <div class="field"><label>液体密度 ρ（g/cm³，选填，水=1）</label><input id="twrho" type="number" value="1" step="any"></div>
     </div>
     <div class="result">
+      <div id="tw_err" class="oerr" style="display:none;"></div>
       <div class="rl">环形截面积 A = <span class="big" id="tw_A"></span></div>
       <div class="rl">用水量体积 = <span class="big" id="tw_mL"></span></div>
       <div class="rl">用水量体积 = <span id="tw_L"></span></div>
@@ -717,7 +718,7 @@ function $ (id){ return document.getElementById(id); }
 function num(id){ var v=parseFloat($(id).value); return isNaN(v)?0:v; }
 function fmt(x,d){ return (Math.abs(x)<1e-9?0:x).toFixed(d); }
 function massOf(id, unitId){ var v=num(id); return $(unitId).value==='N' ? v/9.8 : v; }
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 /* ===== 顶部分页 & 孔板子页签 ===== */
 function showPage(name, silent){
@@ -929,7 +930,7 @@ function syncOrificeUI(){
     if(!showStrict && $('oFlowStrict')) $('oFlowStrict').checked=false;
   }
   var frw=$('oFlowRefWrap'); if(frw) frw.style.display=(flow && !cMan && $('oFlowStrict') && $('oFlowStrict').checked)?'block':'none';
-  var dpIds=['o_out_dpqmax','o_out_dpqnor','o_out_dpqmin'];
+  var dpIds=['o_item_dpqmax','o_out_dpqnor','o_out_dpqmin'];
   for(var k=0;k<dpIds.length;k++){ var de=$(dpIds[k]); if(de) de.style.display=flow?'none':''; }
 }
 function oConvertRef(kind, oldT, newT){
@@ -1301,6 +1302,18 @@ function calcOrifice(){
 function calcTankWater(){
   var D=num('twD'), d=num('twd'), H=num('twH');
   var rho=('' === $('twrho').value.trim()) ? 1 : num('twrho');
+  var err=$('tw_err'), msg='';
+  if(!(D>0)||!(H>0)) msg='请填大于 0 的筒体内径 D 和灌水高度 H。';
+  else if(d<0) msg='浮子外径 d 不能为负数；没有浮子填 0。';
+  else if(d>=D) msg='浮子外径 d 必须小于筒体内径 D。';
+  else if(!(rho>0)) msg='液体密度 ρ 必须大于 0（水填 1）。';
+  if(msg){
+    if(err){ err.style.display='block'; err.textContent=msg; }
+    ['tw_A','tw_mL','tw_L','tw_g','tw_kg','tw_per100'].forEach(function(id){ var el=$(id); if(el) el.textContent='—'; });
+    last['灌水量']='';
+    return;
+  }
+  if(err){ err.style.display='none'; err.textContent=''; }
   var A=Math.PI/4*(D*D-d*d), mL=A*H/1000, L=A*H/1000000, g=mL*rho, kg=g/1000;
   $('tw_A').textContent=fmt(A,2)+" mm²";
   $('tw_mL').textContent=fmt(mL,2)+" mL";
@@ -1584,8 +1597,8 @@ function renderTabs(){
         '<button class="ghost" style="padding:5px 12px;" onclick="createCategory()">＋新建分类</button>';
   $('catTabs').innerHTML=html;
 }
-function selectCat(id){ currentCat=id; currentDoc=''; checked={}; renderTabs(); renderDocsBar(); renderHistory(); }
-function selectDoc(id){ currentDoc=id; renderDocsBar(); renderHistory(); }
+function selectCat(id){ currentCat=id; currentDoc=''; checked={}; editing=null; renderTabs(); renderDocsBar(); renderHistory(); }
+function selectDoc(id){ currentDoc=id; checked={}; editing=null; renderDocsBar(); renderHistory(); }
 
 function renderDocsBar(){
   var docs=loadDocs(), h=loadHistory();
@@ -1614,7 +1627,7 @@ function deleteChecked(){
   if (n===0){ $('moveInfo').textContent='先勾选要删除的记录'; return; }
   if(!confirm('确定删除勾选的 '+n+' 条记录？此操作不可恢复。')) return;
   persist(keep);
-  checked={};
+  checked={}; editing=null;
   $('moveInfo').textContent='已删除 '+n+' 条'; setTimeout(function(){$('moveInfo').textContent='';},2000);
   renderDocsBar(); renderHistory();
 }
@@ -1682,6 +1695,7 @@ function saveRecord(prefix){
   var savedEl=$(prefix+'saved'), warnEl=$(prefix+'warn'); savedEl.textContent=''; warnEl.textContent='';
   if(!tag&&!sn){ warnEl.textContent='位号和出厂编号至少要填一个'; return; }
   var kind=kindOf(prefix);
+  if(!last[kind]){ warnEl.textContent='当前没有有效计算结果，请先检查输入、消除红字错误再保存'; return; }
   var files=$(prefix+'photos').files;
   var record={ id:'r'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36), kind:kind, tag:tag, sn:sn, medium:$(prefix+'medium').value.trim(), pressure:$(prefix+'pressure').value.trim(),
     remark:$(prefix+'remark').value.trim(), summary:last[kind]||'', time:nowStr(), cat:$(prefix+'cat').value, doc:'', images:[] };
@@ -1712,7 +1726,7 @@ function renderHistory(){
     if (q && hay.indexOf(q)<0) continue;
     if (editing===i){ out += editFormHTML(i, r); continue; }
     var timeField='';
-    if (showTime){ var val=(r.time||'').replace(' ','T').slice(0,16); timeField='<div class="t">时间：<input type="datetime-local" value="'+val+'" onchange="editTime('+i+',this.value)"></div>'; }
+    if (showTime){ var val=(r.time||'').replace(' ','T').slice(0,16); timeField='<div class="t">时间：<input type="datetime-local" value="'+esc(val)+'" onchange="editTime('+i+',this.value)"></div>'; }
     var thumbs='';
     if (r.images && r.images.length){ thumbs='<div class="thumbs">';
       for (var j=0;j<r.images.length;j++) thumbs+='<img src="'+r.images[j]+'" loading="lazy" decoding="async" onclick="showImg(this.src)">';
@@ -1721,11 +1735,11 @@ function renderHistory(){
     out += '<div class="hist-item"><div class="rec">'+
       '<input type="checkbox" '+(checked[i]?'checked':'')+' onchange="toggleCheck('+i+',this)">'+
       '<div style="flex:1;">'+
-      '<span class="k">'+esc(r.kind)+'</span>　位号：'+(r.tag||'—')+'　出厂编号：'+(r.sn||'—')+'　'+
+      '<span class="k">'+esc(r.kind||'')+'</span>　位号：'+esc(r.tag||'—')+'　出厂编号：'+esc(r.sn||'—')+'　'+
       '<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="startEdit('+i+')">编辑</button> '+
       '<button class="ghost" style="padding:3px 8px;font-size:12px;" onclick="addPhoto('+i+')">＋照片 '+(r.images?r.images.length:0)+'/10</button>'+
-      '<div class="meta">介质：'+(r.medium||'—')+'　压力：'+(r.pressure||'—')+'　分类：'+esc(catName(r.cat||r.folder)||'未分类')+docLabel+'</div>'+
-      '<div>'+(r.summary||'')+'</div>'+
+      '<div class="meta">介质：'+esc(r.medium||'—')+'　压力：'+esc(r.pressure||'—')+'　分类：'+esc(catName(r.cat||r.folder)||'未分类')+docLabel+'</div>'+
+      '<div>'+esc(r.summary||'')+'</div>'+
       (r.remark?'<div class="remark">备注：'+esc(r.remark)+'</div>':'')+
       thumbs + timeField +
       '</div></div></div>';
@@ -1774,7 +1788,7 @@ function addPhoto(i){
   inp.click();
 }
 function showImg(src){ $('overlayImg').src=src; $('overlay').style.display='flex'; }
-function clearHistory(){ if(confirm('确定清空全部历史记录？')){ try{localStorage.removeItem('meter_history');}catch(e){} renderHistory(); } }
+function clearHistory(){ if(confirm('确定清空全部历史记录？')){ try{localStorage.removeItem('meter_history');}catch(e){} checked={}; editing=null; renderHistory(); } }
 
 /* ===== 导入（.json / Word .docx） ===== */
 function catExists(id){ if(!id) return false; var f=loadCats(); for(var i=0;i<f.length;i++) if(f[i].id===id) return true; return false; }
