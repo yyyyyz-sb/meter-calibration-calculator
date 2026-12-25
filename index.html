@@ -312,24 +312,24 @@
           <li><b>校核模式</b>：手里已有孔板孔径 → 填现有孔径和 QFS，系统反算需要多大差压。最终看 <b>校核结果</b> 是否“合格”。</li>
           <li><b>反算流量</b>：手里有孔板孔径，也有现场差压变送器的实测差压 → 反算当前流量。只填孔径、实测差压和介质参数，Qmax/QFS/Qnor/Qmin 会自动隐藏；最终看 <b>反算流量</b>。默认按实测流量对应的雷诺数迭代 C（标准做法）；如果要拿设计/校核的孔径和差压“原样回代”，勾选下面的 <b>“严格回代”</b>，C 就改用设计/校核的参考流量，结果和 QFS 完全对上。</li>
         </ul>
-        <div class="mhint"><b>新加的三个可选项：</b>“计算标准”“取压方式”“流量单位”都在参数区最上面，按现场图纸/规格书/变送器量程选即可。默认是 GB/T 2624-2006、法兰取压、kg/h。</div>
+        <div class="mhint"><b>新加的三个可选项：</b>“计算标准”“取压方式”“流量单位”都在参数区最上面，按现场图纸/设计文件/变送器量程选即可。默认是 GB/T 2624-2006、法兰取压、kg/h。</div>
 
         <h4>2. 必填项怎么填（以 20℃ 基准、GB/T 2624、法兰取压为例）</h4>
         <table class="mtab">
           <thead><tr><th>项目</th><th>填什么 / 小白注意</th></tr></thead>
           <tbody>
             <tr><td><b>尺寸基准</b></td><td>不是只能选 20℃。默认 <b>20℃基准</b>（标准换算）；手里量的是热态尺寸选 <b>工作温度 T 基准</b>；图纸/证书标的是别的温度（如 25℃、50℃）选 <b>自定义基准温度 Tb</b>。<b>选“自定义基准温度 Tb”后，旁边灰色的“自定义基准温度 Tb（℃）”输入框会解锁并自动跳到这一格</b>，在那里填证书/图纸标注的温度；没选“自定义”时这个框是灰色锁住的，不用管。切换基准时，D 和孔径会自动换算，保持同一根管子、同一块孔板。本说明书下面都以 20℃ 为例。</td></tr>
-            <tr><td><b>计算标准 / 取压方式</b></td><td>按图纸或规格书选。默认 GB/T 2624-2006、法兰取压。可选 ISO 5167-2:2003/2022、ASME MFC-3M-2004；取压可选法兰、角接、D-D/2。不同标准/取压方式会改 C、ε 公式和适用边界（见“公式与适用范围”），不是只换名字。</td></tr>
+            <tr><td><b>计算标准 / 取压方式</b></td><td>按图纸或设计文件选。默认 GB/T 2624-2006、法兰取压。可选 ISO 5167-2:2003/2022、ASME MFC-3M-2004；取压可选法兰、角接、D-D/2。不同标准/取压方式会改 C、ε 公式和适用边界（见“公式与适用范围”），不是只换名字。</td></tr>
             <tr><td><b>介质状态</b></td><td>液体 / 气体 / 蒸汽。选气体或蒸汽时，会多出 <b>κ</b> 和 <b>Z</b> 两格；按公式算 ε 时 κ 必填（κ&gt;1），Z 只记录可留空。</td></tr>
             <tr><td><b>管道内径 D</b></td><td>填<b>所选基准温度下的管道内径</b>，不是外径，单位 mm。以 20℃ 为例：填图纸/常温下的内径；基准改成工作温度或自定义 Tb，就填对应温度下的内径。</td></tr>
             <tr><td><b>操作压力 P / 压力类型</b></td><td>压力类型选 <b>表压 MPa.G</b> 就填表压（常压填 0）；手里是绝对压力就选 <b>绝压 MPa.A</b> 并填绝压。页面内部会统一换算成绝对压力再算 p₂/p₁ 和 ε。<b>液体模式</b>下 P 和压力类型不参与公式（ρ、μ 已经给了），只作记录/导出，可以留空；切到气体/蒸汽时才必填。</td></tr>
             <tr><td><b>操作温度 T</b></td><td>介质实际工作温度，单位 ℃（和尺寸基准无关，始终填真实工作温度）。</td></tr>
             <tr><td><b>流量单位</b></td><td>Qmax / QFS / Qnor / Qmin 共用同一单位：kg/h、t/h、kg/s、m³/h（工作温度工况，按 ρ 换算）、Nm³/h（标况，按标况密度 ρN 换算）。切换单位时输入框数值会自动换算，结果也按所选单位显示并附 kg/h 参考。选 Nm³/h 要填标况密度 ρN。</td></tr>
-            <tr><td><b>最大流量 Qmax / 刻度流量 QFS</b></td><td>设计和校核必填，单位跟随上面的“流量单位”。Qmax 是工艺最大流量，QFS 是流量计满刻度，通常 QFS ≥ Qmax；反算流量模式这两格会隐藏，不用填。<b>只有勾选“严格回代”时，才在旁边单独填一个参考流量 Qref（抄规格书 Qnor；没有 Qnor 就抄 QFS），不会拿隐藏的旧值顶替。</b></td></tr>
+            <tr><td><b>最大流量 Qmax / 刻度流量 QFS</b></td><td>设计和校核必填，单位跟随上面的“流量单位”。Qmax 是工艺最大流量，QFS 是流量计满刻度，通常 QFS ≥ Qmax；反算流量模式这两格会隐藏，不用填。<b>只有勾选“严格回代”时，才在旁边单独填一个参考流量 Qref（填设计/计算书里的 Qnor；没有 Qnor 就填 QFS），不会拿隐藏的旧值顶替。</b></td></tr>
             <tr><td><b>差压上限 Δp<sub>max</sub> / 实测差压</b></td><td>设计和校核时是“差压上限”（变送器/设计允许的最大差压，kPa）；切到反算流量后这一格自动改名为“实测差压 Δp”，填现场差压变送器当前读数（kPa）。</td></tr>
             <tr><td><b>操作密度 ρ / 动力黏度 μ</b></td><td>工作 P、T 下的密度 kg/m³ 和动力黏度 mPa·s。反算流量和做 m³/h 换算都依赖这两个数，必须填准确。</td></tr>
             <tr><td><b>允许压力损失</b></td><td>工艺允许的最大永久压损，单位 kPa；设计/校核必填。反算流量模式不参与合格判断，留空或保持默认都行。</td></tr>
-            <tr><td><b>κ / Z</b></td><td>气体/蒸汽：κ 在“ε 自动公式”时必填（κ&gt;1）；如果规格书直接给了 ε，可在“高级自定义”里改手动指定 ε，此时 κ 可留空。Z 只做记录，可留空——公式直接吃工况密度 ρ，如果你的 ρ 已按 Z 换算，Z 已经在 ρ 里。</td></tr>
+            <tr><td><b>κ / Z</b></td><td>气体/蒸汽：κ 在“ε 自动公式”时必填（κ&gt;1）；如果设计文件/厂家资料直接给了 ε，可在“高级自定义”里改手动指定 ε，此时 κ 可留空。Z 只做记录，可留空——公式直接吃工况密度 ρ，如果你的 ρ 已按 Z 换算，Z 已经在 ρ 里。</td></tr>
             <tr><td><b>孔径输入框</b></td><td><b>校核和反算模式要填</b>，设计模式不用填（自动算出）。填<b>所选基准温度下的孔径</b>：20℃基准填 d₂₀；工作温度基准填 d_t；自定义 Tb 基准填 d_b。</td></tr>
           </tbody>
         </table>
@@ -339,8 +339,8 @@
           <li><b>正常流量 Qnor / 最小流量 Qmin</b>：填了会多算对应差压；Qnor 还会用于设计时 C 的迭代，不填就按 QFS 算。</li>
           <li><b>管道外径 OD / 介质名称</b>：知道就填；名称只用于历史记录备注，不影响计算。</li>
           <li><b>管道材质 / 孔板材质</b>：影响热膨胀系数 α。常用材质已列好；材质表里没有就选“自定义 α管 / 自定义 α板”，填实际线胀系数（单位 ×10⁻⁶/℃）。</li>
-          <li><b>流出系数 C 取值方式</b>：默认“自动”按 GB/T 2624 公式算；只有实流标定证书、厂家或规格书明确给了 C 时才改“手动指定 C”。手动后页面会给出与自动公式的对比警告，结果属于修正计算。</li>
-          <li><b>可膨胀系数 ε 取值方式（气体/蒸汽）</b>：默认“自动”按标准公式算；规格书明确给了 ε（和标准公式不一致）时改“手动指定 ε”，页面会提示手动值与公式参考值。只要气体/蒸汽还在用自动 ε，结果区会黄字提醒“规格书给了 ε 就去手动填”，因为自动公式和规格书可能差 0.1%～1%，设计孔径、校核差压、反算流量都会跟着差。</li>
+          <li><b>流出系数 C 取值方式</b>：默认“自动”按 GB/T 2624 公式算；只有实流标定证书、厂家或设计文件明确给了 C 时才改“手动指定 C”。手动后页面会给出与自动公式的对比警告，结果属于修正计算。</li>
+          <li><b>可膨胀系数 ε 取值方式（气体/蒸汽）</b>：默认“自动”按标准公式算；设计文件/厂家资料直接给了 ε（和标准公式不一致）时改“手动指定 ε”，页面会提示手动值与公式参考值。顶部蓝框也会提示：给定值不是按当前标准公式算时改手动填；自动公式和给定值可能差 0.1%～1%，不是公式错误。</li>
           <li><b>不确定度分量</b>：u_d 默认 0.1%、u_D 默认 0.5%；u_C、u_ε 留空按标准公式自动估算，也可填你自己的标定不确定度（%）。手动 C/ε 时如果 u_C/u_ε 留空，页面会提醒未计入该分量。</li>
         </ul>
 
@@ -351,7 +351,7 @@
             <tr><td><b>所选基准孔径 d_b</b></td><td><b>设计模式最重要：</b>你选的尺寸基准下算出的孔径，页面会自动填回孔径输入框。基准选 20℃ 时 d_b 就是 d₂₀；选工作温度时就是 d_t；选自定义 Tb 时就是 Tb 下的孔径。</td></tr>
             <tr><td><b>20℃孔径 d₂₀</b></td><td>不管基准选什么都会换算输出。图纸、规格书、验收通常以 20℃ 孔径为准；设计模式选 20℃ 基准时它就是 d_b。</td></tr>
             <tr><td><b>工作温度孔径 d_t</b></td><td>孔板在实际工作温度 T 下的孔径，用来和现场热态尺寸对比。</td></tr>
-            <tr><td><b>校核结果</b></td><td><b>校核模式最重要：</b>显示“所需ΔpFS / 上限”，后面写“合格”才可用；“超限”要改孔径或差压上限。若只超出极少（在差压上限的 0.2% 以内、最多 0.05 kPa、最少 0.01 kPa），页面会写“合格（边界差 … kPa，按 … kPa 舍入容差）”并在下面黄字提示；这是给规格书四舍五入后的小边界差留的透明容差，超出容差才判“超限”。</td></tr>
+            <tr><td><b>校核结果</b></td><td><b>校核模式最重要：</b>显示“所需ΔpFS / 上限”，后面写“合格”才可用；“超限”要改孔径或差压上限。“合格/超限”按页面显示的 2 位小数比较。</td></tr>
             <tr><td><b>反算流量</b></td><td><b>反算流量模式最重要：</b>按“现有孔径 + 实测差压 + 当前工况密度”算出的流量，按你选的流量单位显示；单位不是 kg/h 时括号里附 kg/h 参考值。</td></tr>
             <tr><td><b>满刻度压力损失 / 压力损失</b></td><td>设计/校核时看满刻度压力损失是否 ≤ 允许压力损失；反算模式显示按实测差压估算的当前压力损失。超了页面下方会出黄色警告。</td></tr>
             <tr><td><b>Qmax/Qnor/Qmin 对应差压</b></td><td>三个流量对应三个差压，都不能超过差压上限；Qmax 对应差压超了先检查 QFS 或差压上限。反算流量模式没有 QFS，这三项自动隐藏。</td></tr>
@@ -363,7 +363,7 @@
         <h4>5. 最简操作顺序</h4>
         <ol>
           <li>先选模式：算孔径选“设计模式”，验现有孔板选“校核模式”，有孔径和现场差压想算流量选“反算流量”。</li>
-          <li>核对顶部的计算标准、取压方式、流量单位是否和图纸/规格书/变送器一致；默认是 GB/T 2624-2006、法兰取压、kg/h。</li>
+          <li>核对顶部的计算标准、取压方式、流量单位是否和图纸/设计文件/变送器一致；默认是 GB/T 2624-2006、法兰取压、kg/h。</li>
           <li>选尺寸基准并填对应温度下的 D 和孔径：默认 20℃ 就填 20℃ 尺寸；热态实测选工作温度；其他温度选自定义 Tb 后在右侧 Tb 框填温度。D 永远可以直接改数字；孔径框在设计模式是灰色自动算出的结果，想自己填任意孔径就切“校核模式”或“反算流量”。说明书例子直接用默认 20℃。</li>
           <li>按第 2 节把其余必填项改成你的工况；气体/蒸汽按公式算 ε 时补填 κ；校核和反算模式填孔径；反算模式把“实测差压”填成现场读数。</li>
           <li>看结果：设计看 <b>所选基准孔径 d_b</b>（20℃基准就是 d₂₀）；校核看 <b>校核结果</b>；反算看 <b>反算流量</b>。</li>
@@ -375,8 +375,8 @@
           <li><b>GB/T 2624-2006、ISO 5167-2:2003、ISO 5167-2:2022</b>：法兰取压的流出系数 C（RHG 1998）和 ε 公式相同，计算结果基本一致；ISO 5167-2:2022 主要更新了适用范围和安装要求。</li>
           <li><b>ASME MFC-3M-2004</b>：C、ε 仍用同一套 RHG 公式，但边界更严：气体/蒸汽要求 p₂/p₁ ≥ 0.80（其他标准 0.75），差压按提示不超过 250 kPa，雷诺数下限按 170β²D(mm) 校核。</li>
           <li><b>取压方式</b>：法兰取压 L₁=L₂=25.4 mm；角接取压 L₁=L₂=0；D-D/2 取压 L₁=1D、L₂=0.47D。取压方式不同，C 和计算结果会不同，必须按现场孔板/法兰形式选。</li>
-          <li><b>反算流量和设计/校核的小差异（页面已备注）：</b>反算流量默认按当前实测流量对应的 Re 取 C；设计和校核按 Qnor（未填按 QFS）的 Re 取 C。拿设计结果回代反算，可能出现 <b>约 0.1%～0.2% 级</b>差异（下面的液体试算例子约 0.14%），这是 C 的参考流量不同，不是算错。要严格对齐有两种办法：① 反算模式勾选 <b>“严格回代”</b>（推荐，勾选后会出现“严格回代参考流量 Qref”输入框，<b>必须自己抄规格书里的 Qnor；没有 Qnor 就抄 QFS</b>，单位跟顶部“流量单位”一致；填 Qref 后 C 按它取，结果直接回到 QFS）；② 在“高级自定义”手动指定同一个 C。注意：反算模式选了“手动指定 C”时，严格回代不参与计算，页面会把严格回代选项收起来并提示；要严格对齐请把 C 改回“自动”。这条提示会直接显示在“模式选择”下方和结果区上方，不只藏在说明书里。</li>
-          <li><b>为什么 P13 这类页会出现 0.01 kPa 级边界差：</b>用规格书四舍五入后的 d₂₀、ε 回代时，个别页会刚好压在差压上限边上，例如差压上限 30.00 kPa 算出来显示 30.01 kPa。这通常是规格书孔径、ε 只保留有限位小数造成的，不是公式漏项；页面不偷偷把 30.01 改成 30.00，会显示“所需ΔpFS 30.01 / 上限 30.00 kPa · 合格（边界差 0.01 kPa，按 0.05 kPa 舍入容差）”，同时黄字说明“如必须按硬上限卡，请核对规格书原始未舍入孔径/ε”。超过这个容差仍判“超限”。</li>
+          <li><b>反算流量和设计/校核的小差异（页面已备注）：</b>反算流量默认按当前实测流量对应的 Re 取 C；设计和校核按 Qnor（未填按 QFS）的 Re 取 C。拿设计结果回代反算，可能出现 <b>约 0.1%～0.2% 级</b>差异（下面的液体试算例子约 0.14%），这是 C 的参考流量不同，不是算错。要严格对齐有两种办法：① 反算模式勾选 <b>“严格回代”</b>（推荐，勾选后会出现“严格回代参考流量 Qref”输入框，<b>必须自己填设计/计算书里的 Qnor；没有 Qnor 就填 QFS</b>，单位跟顶部“流量单位”一致；填 Qref 后 C 按它取，结果直接回到 QFS）；② 在“高级自定义”手动指定同一个 C。注意：反算模式选了“手动指定 C”时，严格回代不参与计算，页面会把严格回代选项收起来并提示；要严格对齐请把 C 改回“自动”。这条提示会直接显示在“模式选择”下方和结果区上方，不只藏在说明书里。</li>
+          <li><b>为什么有时会出现 0.01 kPa 级边界差：</b>用只保留有限位小数的 d₂₀、ε 回代时，个别数据会刚好压在差压上限边上，例如差压上限 30.00 kPa 算出来显示 30.01 kPa。通用计算器按你填入的数据和页面显示的 2 位小数严格判定：30.01 / 30.00 就是“超限”，不会因为接近就改成合格，也不会偷偷替你改孔径；需要回到原始未舍入数据核对。规格书只是验收样例，不是计算器的设计边界。</li>
         </ul>
 
         <h4>7. 试算例子（可以直接照着填，检查计算器是不是正常）</h4>
@@ -398,7 +398,7 @@
           <thead><tr><th>项目</th><th>填什么 / 预期结果</th></tr></thead>
           <tbody>
             <tr><td><b>输入</b></td><td>介质状态=气体；20℃基准；GB/T 2624-2006；法兰取压；流量单位=Nm³/h；D=150 mm；P=0.8 MPa.G；T=25℃；ρ=9.5 kg/m³；标况密度 ρN=1.2 kg/Nm³；μ=0.018 mPa·s；κ=1.3；Z=0.98；允许压力损失=20 kPa；Qmax=1000 Nm³/h，QFS=1200 Nm³/h，Qnor=900 Nm³/h，Qmin=400 Nm³/h，差压上限=20 kPa。</td></tr>
-            <tr><td><b>设计预期结果</b></td><td>d₂₀=37.237 mm，d_t=37.240 mm，β=0.248251，ε=0.9940，C=0.598221，Re=188617，满刻度压力损失=18.576 kPa，Qmax 对应差压=13.89 kPa；结果区有 1 条黄字提示“ε 按标准公式自动计算 0.9940；规格书若直接给了 ε 请改手动指定”，除此之外没有超范围/超压损警告。</td></tr>
+            <tr><td><b>设计预期结果</b></td><td>d₂₀=37.237 mm，d_t=37.240 mm，β=0.248251，ε=0.9940，C=0.598221，Re=188617，满刻度压力损失=18.576 kPa，Qmax 对应差压=13.89 kPa；无黄色警告（顶部蓝框会提示气体/蒸汽手动 ε 入口）。</td></tr>
             <tr><td><b>反算验证</b></td><td>切到反算流量，孔径填 37.237 mm，实测差压填 20 kPa，流量单位保持 Nm³/h → 默认反算流量约 <b>1199.69 Nm³/h</b>（约 1439.6 kg/h），比 1200 Nm³/h 低约 0.03%；这是 C 参考流量不同造成的正常小差异。勾选“严格回代”，在“严格回代参考流量 Qref”里填设计/校核用的 Qnor=<b>900</b> Nm³/h → 应回到约 <b>1200.00 Nm³/h</b>；不填 Qref 会红字提示。</td></tr>
           </tbody>
         </table>
@@ -408,7 +408,7 @@
         <ul>
           <li><b>不确定度补充分量：</b>“补充选项”里的 <b>u_Δp</b>（差压相对不确定度，%）和 <b>u_ρ</b>（密度相对不确定度，%）填了会按方和根计入“不确定度（估算）”；留空就不计，默认结果不变。适合变送器/密度数据有标称精度时补充。</li>
           <li><b>现场安装 / 孔板结构记录：</b>孔板厚度 e、刃口厚度 e′、上下游直管段长度（×D）、管道绝对粗糙度、取压口直径，这些<b>只记录并写进历史/导出，不参与公式计算</b>，也不会自动判定是否合格；要按对应标准和厂家要求自己核对。</li>
-          <li><b>其他情况对应位置：</b>气体/蒸汽 → 必填 κ（Z 选填）；流量按 Nm³/h → 填标况密度 ρN；流量按 m³/h → 填工作密度 ρ；有标定证书/规格书给 C 或 ε → 到“高级自定义”改手动指定；材质没有 → 自定义 α管/α板；尺寸不是 20℃ 量的 → 改“尺寸基准”或自定义 Tb。</li>
+          <li><b>其他情况对应位置：</b>气体/蒸汽 → 必填 κ（Z 选填）；流量按 Nm³/h → 填标况密度 ρN；流量按 m³/h → 填工作密度 ρ；有标定证书/设计文件给 C 或 ε → 到“高级自定义”改手动指定；材质没有 → 自定义 α管/α板；尺寸不是 20℃ 量的 → 改“尺寸基准”或自定义 Tb。</li>
           <li><b>超出公式范围的情况：</b>含颗粒、结垢、两相流、脉动流的工况不在标准孔板公式适用范围内，页面只能按当前输入估算，不能代替实流标定。</li>
         </ul>
       </div>
@@ -427,8 +427,8 @@
         <span><b>严格回代（仅反算流量模式）：</b>勾选后 C 按设计/校核的参考流量（Qnor，未填按 QFS）取，不按实测流量迭代，反算流量会与设计 QFS 对齐；<b>现场实测流量建议不勾</b>（标准做法是按实际流量对应 Re 取 C）。</span>
       </label>
       <div id="oFlowRefWrap" style="display:none;margin:8px 0 0 22px;max-width:560px;">
-        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">严格回代参考流量 Qref（必须自己填）：抄规格书 Qnor；没有 Qnor 就抄 QFS；单位跟顶部“流量单位”一致</label>
-        <input id="oFlowRef" type="number" value="" step="any" placeholder="例如 15480（规格书 Qnor，kg/h）" oninput="scheduleRecalc()">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">严格回代参考流量 Qref（必须自己填）：填设计/计算书里的 Qnor；没有 Qnor 就填 QFS；单位跟顶部“流量单位”一致</label>
+        <input id="oFlowRef" type="number" value="" step="any" placeholder="填设计/计算书里的 Qnor；没有就填 QFS" oninput="scheduleRecalc()">
       </div>
     </div>
     <div class="grid">
@@ -535,7 +535,7 @@
         <div class="field o-gas" id="oEpsModeWrap" style="display:none;"><label>可膨胀系数 ε 取值方式（气体/蒸汽）</label>
           <select id="oEpsMode" onchange="syncOrificeUI();scheduleRecalc();">
             <option value="auto" selected>自动：当前标准 ε 公式</option>
-            <option value="manual">手动指定 ε（按规格书/标定）</option>
+            <option value="manual">手动指定 ε（按标定/厂家数据）</option>
           </select>
         </div>
         <div class="field o-gas" id="oEpsManualWrap" style="display:none;"><label>手动可膨胀系数 ε（必填，0&lt;ε≤1）</label><input id="oEpsManual" type="number" value="0.99" step="any"></div>
@@ -544,7 +544,7 @@
         <div class="field"><label>C 不确定度 u_C（%，留空按标准估算）</label><input id="oUC" type="number" value="" step="any" placeholder="留空=自动"></div>
         <div class="field"><label>ε 不确定度 u_ε（%，留空按标准估算）</label><input id="oUEps" type="number" value="" step="any" placeholder="留空=自动"></div>
       </div>
-      <div class="note">手动 C / ε 只建议用于实流标定值、厂家数据或规格书给定值；此时结果属于修正计算，页面会黄色提示，不再等同于当前标准默认公式预测值。标准孔板优先保持“自动”。</div>
+      <div class="note">手动 C / ε 只建议用于实流标定值、厂家数据或设计文件给定值；此时结果属于修正计算，页面会黄色提示，不再等同于当前标准默认公式预测值。标准孔板优先保持“自动”。</div>
     </details>
 
     <details open>
@@ -554,7 +554,7 @@
         <div class="field"><label>差压相对不确定度 u_Δp（%，选填，默认不计）</label><input id="oUDp" type="number" value="" step="any" placeholder="留空=不计"></div>
         <div class="field"><label>密度相对不确定度 u_ρ（%，选填，默认不计）</label><input id="oURho" type="number" value="" step="any" placeholder="留空=不计"></div>
       </div>
-      <div class="note" style="margin:10px 0 8px;"><b>② 现场安装 / 孔板结构记录（仅记录、导出，不参与公式计算）：</b>规格书、安装交底或检修记录里有这些项就填，方便存档；是否满足标准限值需按对应标准和厂家要求判断。</div>
+      <div class="note" style="margin:10px 0 8px;"><b>② 现场安装 / 孔板结构记录（仅记录、导出，不参与公式计算）：</b>设计文件、安装交底或检修记录里有这些项就填，方便存档；是否满足标准限值需按对应标准和厂家要求判断。</div>
       <div class="grid">
         <div class="field"><label>孔板厚度 e（mm，仅记录）</label><input id="oPlateE" type="number" value="" step="any" placeholder="选填"></div>
         <div class="field"><label>孔板刃口厚度 e′（mm，仅记录）</label><input id="oEdgeE" type="number" value="" step="any" placeholder="选填"></div>
@@ -563,11 +563,11 @@
         <div class="field"><label>管道绝对粗糙度（μm，仅记录）</label><input id="oRough" type="number" value="" step="any" placeholder="选填"></div>
         <div class="field"><label>取压口直径（mm，仅记录）</label><input id="oTapD" type="number" value="" step="any" placeholder="选填"></div>
       </div>
-      <div class="note"><b>③ 其他常见情况填在哪里：</b>气体/蒸汽 → 必填 κ（Z 选填）；流量按 Nm³/h → 填标况密度 ρN；流量按 m³/h → 填工作密度 ρ；有标定证书/规格书给了 C 或 ε → 到“高级自定义”改手动指定；材质表里没有 → 自定义 α管/α板；尺寸不是 20℃ 量的 → 改“尺寸基准”或自定义 Tb。含颗粒、结垢、两相流、脉动流的工况不在标准孔板公式适用范围内，结果只能作估算，需要实流标定。</div>
+      <div class="note"><b>③ 其他常见情况填在哪里：</b>气体/蒸汽 → 必填 κ（Z 选填）；流量按 Nm³/h → 填标况密度 ρN；流量按 m³/h → 填工作密度 ρ；有标定证书/设计文件给了 C 或 ε → 到“高级自定义”改手动指定；材质表里没有 → 自定义 α管/α板；尺寸不是 20℃ 量的 → 改“尺寸基准”或自定义 Tb。含颗粒、结垢、两相流、脉动流的工况不在标准孔板公式适用范围内，结果只能作估算，需要实流标定。</div>
     </details>
 
     <div class="result">
-      <div class="note" style="margin:0 0 6px;">结果怎么看：设计模式重点看“所选基准孔径 d_b”；校核模式重点看“校核结果”；反算流量模式重点看“反算流量”。黄色字是警告，红字是错误。注意：设计/校核按 Qnor（未填按 QFS）的 Re 取 C，反算默认按实测流量的 Re 取 C，同一组孔径+差压回代可能有约 0.1%～0.2% 级差异（不是算错）；反算模式勾选“严格回代”后，必须自己填“严格回代参考流量 Qref”（抄规格书 Qnor；没有 Qnor 抄 QFS），才会与设计 QFS 对齐。详见模式选择下方的蓝框备注。</div>
+      <div class="note" style="margin:0 0 6px;">结果怎么看：设计模式重点看“所选基准孔径 d_b”；校核模式重点看“校核结果”；反算流量模式重点看“反算流量”。黄色字是警告，红字是错误。注意：设计/校核按 Qnor（未填按 QFS）的 Re 取 C，反算默认按实测流量的 Re 取 C，同一组孔径+差压回代可能有约 0.1%～0.2% 级差异（不是算错）；反算模式勾选“严格回代”后，必须自己填“严格回代参考流量 Qref”（填设计/计算书里的 Qnor；没有 Qnor 填 QFS），才会与设计 QFS 对齐。详见模式选择下方的蓝框备注。</div>
       <div id="o_err" class="oerr" style="display:none;"></div>
       <div class="out-grid">
         <div class="out-item"><b id="o_dbasis_label">所选基准孔径 d_b（=d₂₀，20℃基准）</b><span id="o_dbasis_out">—</span></div>
@@ -594,7 +594,7 @@
     <div class="formula">
       基础模型：标准节流孔板（非限流孔板），质量流量 qₘ（内部统一用 kg/h）。计算标准可选 GB/T 2624-2006、ISO 5167-2:2003、ISO 5167-2:2022、ASME MFC-3M-2004；取压方式可选法兰、角接、D-D/2。<br>
       质量流量 qₘ = C/√(1−β⁴)·ε·(π/4)d²·√(2ρΔp)。其中 β=d/D，d、D 为工作温度换算后的尺寸；ρ 为工作条件下上游密度，Δp 为孔板前后差压。<br>
-      流出系数 C：默认按 Reader-Harris/Gallagher(1998) 公式计算，按取压方式代入 L₁、L₂：法兰取压 L₁=L₂=25.4/D；角接取压 L₁=L₂=0；D-D/2 取压 L₁=1、L₂=0.47。设计/校核按 Qnor（未填按 QFS）对应雷诺数取 C；反算流量默认按当前实测流量对应雷诺数迭代 C。两者参考流量不同，同一组孔径+差压回代可能有约 0.1%～0.2% 级差异（不是算错；反算模式勾选“严格回代”或手动指定同一个 C 可严格对齐）。也可手动指定实流标定/规格书 C，页面会提示与公式自动值的差异。<br>
+      流出系数 C：默认按 Reader-Harris/Gallagher(1998) 公式计算，按取压方式代入 L₁、L₂：法兰取压 L₁=L₂=25.4/D；角接取压 L₁=L₂=0；D-D/2 取压 L₁=1、L₂=0.47。设计/校核按 Qnor（未填按 QFS）对应雷诺数取 C；反算流量默认按当前实测流量对应雷诺数迭代 C。两者参考流量不同，同一组孔径+差压回代可能有约 0.1%～0.2% 级差异（不是算错；反算模式勾选“严格回代”或手动指定同一个 C 可严格对齐）。也可手动指定实流标定/厂家计算书 C，页面会提示与公式自动值的差异。<br>
       可膨胀系数 ε：液体=1；气体/蒸汽默认按 ε=1−(0.351+0.256β⁴+0.93β⁸)[1−(p₂/p₁)^(1/κ)] 计算，要求 p₂/p₁≥0.75（ASME MFC-3M 要求 ≥0.80）；可手动指定 ε 并按该值计算（页面会提示属于修正计算）。<br>
       流量单位：内部统一 kg/h；切换 t/h、kg/s、m³/h、Nm³/h 时按换算系数自动转换。m³/h 按工作温度工况 ρ 换算（qₘ=qᵥρ）；Nm³/h 按标况密度 ρN 换算（qₘ=qᵥNρN）。反算流量结果也按所选单位输出。<br>
       压缩系数 Z：该式直接使用工作条件下密度 ρ；Z 不单独出现在孔板 ε 公式里，所以 Z 仅作记录——如果你的 ρ 是按 Z 换算得到的，Z 已经包含在 ρ 里。<br>
@@ -877,7 +877,7 @@ function syncOrificeUI(){
   var fo=document.querySelectorAll('.o-flowonly');
   for(var j=0;j<fo.length;j++) fo[j].style.display = flow?'none':'';
   var fu=oFlowUnit(), fl=oFlowUnitLabel(fu);
-  var frEl=$('oFlowRef'); if(frEl) frEl.placeholder='填规格书 Qnor（'+fl+'）；没有 Qnor 就填 QFS';
+  var frEl=$('oFlowRef'); if(frEl) frEl.placeholder='填设计/计算书里的 Qnor（'+fl+'）；没有 Qnor 就填 QFS';
   var qml=$('oQmaxLabel'); if(qml) qml.textContent='最大流量 Qmax（'+fl+'，必填）';
   var qfl=$('oQFSLabel'); if(qfl) qfl.textContent='刻度流量 QFS（'+fl+'，必填）';
   var qnl=$('oQnorLabel'); if(qnl) qnl.textContent='正常流量 Qnor（'+fl+'，选填）';
@@ -894,9 +894,9 @@ function syncOrificeUI(){
   var bm=$('obBadgeMode'); if(bm) bm.textContent='模式：'+(flow?'反算流量':(verify?'校核模式':'设计模式'));
   var mn=$('oModeNote');
   if(mn){
-    if(flow) mn.innerHTML='<b>当前是反算流量模式：</b>默认按实测流量对应的 Re 迭代 C，设计和校核按 Qnor（未填按 QFS）的 Re 取 C，所以同一块孔板 + 同一差压回代可能有 <b>约 0.1%～0.2% 级差异</b>（C 的参考流量不同，不是算错）。例如设计 30 t/h 回代约得 29.96 t/h（约 0.14%）；<b>勾选下方“严格回代”并填“严格回代参考流量 Qref”（抄规格书 Qnor；没有 Qnor 抄 QFS）</b>，C 就按这个参考流量取，结果直接对齐 QFS（现场实测流量建议不勾）；也可在“高级自定义”手动填同一个 C。';
+    if(flow) mn.innerHTML='<b>当前是反算流量模式：</b>默认按实测流量对应的 Re 迭代 C，设计和校核按 Qnor（未填按 QFS）的 Re 取 C，所以同一块孔板 + 同一差压回代可能有 <b>约 0.1%～0.2% 级差异</b>（C 的参考流量不同，不是算错）。例如设计 30 t/h 回代约得 29.96 t/h（约 0.14%）；<b>勾选下方“严格回代”并填“严格回代参考流量 Qref”（填设计/计算书里的 Qnor；没有 Qnor 填 QFS）</b>，C 就按这个参考流量取，结果直接对齐 QFS（现场实测流量建议不勾）；也可在“高级自定义”手动填同一个 C。';
     else mn.innerHTML='<b>注意：</b>设计和校核按 Qnor（未填按 QFS）的雷诺数取 C，反算流量默认按实测流量的雷诺数取 C；拿同一块孔板和同一差压回代，流量可能有 <b>约 0.1%～0.2% 级差异</b>（C 的参考流量不同，不是算错）。要严格对齐，可在反算模式勾选“严格回代”，或在“高级自定义”把 C 改成手动并填同一个值。';
-    if(gas && !epsMan) mn.innerHTML += '<br><b>气体/蒸汽注意：</b>如果规格书直接给了 ε（比如规格书里气体/蒸汽页），请到“高级自定义”把 ε 改成“手动指定 ε”并填规格书值；否则自动 ε 公式算出的设计、校核、反算都会和规格书不一样，这不是校核/反算公式本身错了。';
+    if(gas && !epsMan) mn.innerHTML += '<br><b>气体/蒸汽注意：</b>如果设计文件/计算书/厂家资料直接给了 ε（不是按标准公式算），请到“高级自定义”把 ε 改成“手动指定 ε”并填给定值；否则自动 ε 公式算出的设计、校核、反算可能和给定值不同，这不是公式本身错了。';
     if(flow && cMan) mn.innerHTML += '<br><b>当前为手动 C：</b>严格回代不参与计算（选项已收起）；C 直接按你填的值算。要按 Qnor/QFS 对齐，请把“流出系数 C 取值方式”改回“自动”。';
   }
   var fsw=$('oFlowStrictWrap');
@@ -1023,7 +1023,7 @@ function calcOrifice(){
       if(!(epsManualVal>0 && epsManualVal<=1)) return oShowErr('手动可膨胀系数 ε 必须满足 0<ε≤1。');
       if(!(k>1)) k=1.4;
     } else {
-      if(!(k>1)) return oShowErr('气体/蒸汽按公式算 ε 时必须填写等熵指数 κ（且 κ>1）；如果规格书已给 ε，可把“ε 取值方式”改成手动指定。');
+      if(!(k>1)) return oShowErr('气体/蒸汽按公式算 ε 时必须填写等熵指数 κ（且 κ>1）；如果设计文件已给 ε，可把“ε 取值方式”改成手动指定。');
     }
   }
   var cManual=($('oCmode') && $('oCmode').value==='manual');
@@ -1132,7 +1132,7 @@ function calcOrifice(){
     var flowRef=flowRefRaw*flowFactor;
     strictFlow = !cManual && !!($('oFlowStrict') && $('oFlowStrict').checked);
     if(strictFlow && !(flowRef>0)){
-      return oShowErr('严格回代需要填“严格回代参考流量 Qref”：抄规格书里的 Qnor；没有 Qnor 就抄 QFS；单位跟顶部“流量单位”一致。页面不再拿隐藏的旧 QFS/Qnor 顶替。');
+      return oShowErr('严格回代需要填“严格回代参考流量 Qref”：填设计/计算书里的 Qnor；没有 Qnor 就填 QFS；单位跟顶部“流量单位”一致。页面不再拿隐藏的旧 QFS/Qnor 顶替。');
     }
     if(strictFlow){
       cFlow=orificeC(Dwork,beta,4*(flowRef/3600)/(Math.PI*(Dwork/1000)*(mu/1000)),taps);
@@ -1163,9 +1163,7 @@ function calcOrifice(){
   var rootA=Math.sqrt(1-b4*(1-C*C));
   var lossRatio=(rootA-C*beta*beta)/(rootA+C*beta*beta);
   var dpForScale=(mode==='verify')?dpFS:dpMax;
-  var dpTol=Math.min(0.05, Math.max(0.01, dpMax*0.002));
   var dpRoundedPass=Math.round(dpFS*100)<=Math.round(dpMax*100);
-  var dpTolPass=(!dpRoundedPass && dpFS<=dpMax+dpTol+1e-9);
   if(!gas) eps=1;
   else if(epsManual){
     eps=epsManualVal;
@@ -1186,9 +1184,6 @@ function calcOrifice(){
     var egRef=orificeEps(beta,dpForScale,pAbs,k,std.minTau), epsRef='';
     if(egRef.ok) epsRef='（自动公式参考值 '+fmt(egRef.eps,4)+'）';
     warn.push('ε 为手动指定 '+fmt(eps,4)+epsRef);
-  }
-  if(gas && !epsManual){
-    warn.push('ε 按标准公式自动计算='+fmt(eps,4)+'；规格书若直接给了 ε，请到“高级自定义”改成“手动指定 ε”并填规格书值，否则设计/校核/反算结果可能与规格书不同');
   }
   var ploss=dpForScale*lossRatio;
   var dpQmax=(mode==='flow')?NaN:dpForScale*Math.pow(Qmax/QFS,2);
@@ -1225,15 +1220,11 @@ function calcOrifice(){
   if(ReMax<ReMin) warn.push((mode==='flow'?'雷诺数 Re=':'最大雷诺数 Re=')+Math.round(ReMax)+' 低于 '+std.label+' 下限 '+Math.round(ReMin)+'（β='+fmt(beta,3)+'）');
   if(std.id==='asme_mfc3m' && Math.round(dpForScale*100)>25000) warn.push('ASME MFC-3M 要求差压不超过 250 kPa（当前 '+fmt(dpForScale,2)+' kPa）');
   if(allowLoss>0 && Math.round(ploss*100)>Math.round(allowLoss*100)) warn.push((mode==='flow'?'压力损失 ':'满刻度压力损失 ')+fmt(ploss,2)+' kPa > 允许压力损失 '+fmt(allowLoss,2)+' kPa');
-  if(mode==='verify'){
-    if(dpRoundedPass){ /* 2位小数显示内合格 */ }
-    else if(dpTolPass) warn.push('所需满刻度差压 '+fmt(dpFS,2)+' kPa 比差压上限 '+fmt(dpMax,2)+' kPa 高 '+fmt(dpFS-dpMax,2)+' kPa，在 '+fmt(dpTol,2)+' kPa 舍入容差内按“边界合格”判；如必须按硬上限卡，请核对规格书原始未舍入孔径/ε');
-    else warn.push('所需满刻度差压 '+fmt(dpFS,2)+' kPa > 差压上限 '+fmt(dpMax,2)+' kPa');
-  }
+  if(mode==='verify' && !dpRoundedPass) warn.push('所需满刻度差压 '+fmt(dpFS,2)+' kPa > 差压上限 '+fmt(dpMax,2)+' kPa');
   if(mode!=='flow'){
     if(Qmax>QFS*1.000001) warn.push('Qmax > QFS：最大流量对应差压将超过差压上限');
     if(Qmin>0 && Qmin>=QFS) warn.push('Qmin 应小于 QFS');
-    if(Qnor<=0) warn.push('未填 Qnor：流出系数 C 按 QFS 的雷诺数迭代（规格书通常按 Qnor 迭代）');
+    if(Qnor<=0) warn.push('未填 Qnor：流出系数 C 按 QFS 的雷诺数迭代（设计计算通常按 Qnor 迭代）');
   }
   var odRaw=oRead('oOD');
   if(isFinite(odRaw)&&odRaw>0&&D20>=odRaw) warn.push('管道内径 D 应小于外径 OD');
@@ -1243,8 +1234,7 @@ function calcOrifice(){
     $('obore').value=fmt(dBasis,3);
     $('o_check').textContent='设计完成（QFS 对应差压 = Δp上限）';
   } else if(mode==='verify') {
-    var dpVerdict=dpRoundedPass?'合格':(dpTolPass?'合格（边界差 '+fmt(dpFS-dpMax,2)+' kPa，按 '+fmt(dpTol,2)+' kPa 舍入容差）':'超限');
-    $('o_check').textContent='所需ΔpFS '+fmt(dpFS,2)+' / 上限 '+fmt(dpMax,2)+' kPa · '+dpVerdict;
+    $('o_check').textContent='所需ΔpFS '+fmt(dpFS,2)+' / 上限 '+fmt(dpMax,2)+' kPa · '+(dpRoundedPass?'合格':'超限');
   } else {
     var qDec=(flowUnit==='kgs')?4:((flowUnit==='kgh'||flowUnit==='th')?2:3);
     $('o_check').textContent='Q = '+fmt(qOut,qDec)+' '+flowLabel+(flowUnit!=='kgh'?'（≈ '+fmt(flowQm,1)+' kg/h）':'');
